@@ -15,9 +15,9 @@ BEGIN
   
     -- Add audit entry
     IF p_is_blocked THEN
-      CALL private.log_action('BLOCK_INVALID_JSON', NULL, NULL, NULL, NULL);
+      CALL private.log_action('BLOCK_INVALID_JSON', NULL, NULL, NULL, NULL, NULL);
     ELSE
-      CALL private.log_action('ALLOW_INVALID_JSON', NULL, NULL, NULL, NULL);
+      CALL private.log_action('ALLOW_INVALID_JSON', NULL, NULL, NULL, NULL, NULL);
     END IF;
   END;
 END@

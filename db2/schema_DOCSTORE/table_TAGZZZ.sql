@@ -7,7 +7,9 @@ CREATE TABLE tagzzz
   tag VARCHAR(30) NOT NULL,
   tag_type VARCHAR(20) NOT NULL,
   is_value_required BOOLEAN NOT NULL,
-  is_domain_checked BOOLEAN NOT NULL
+  is_domain_checked BOOLEAN NOT NULL,
+  inserted_utc_ts TIMESTAMP(0) NOT NULL,
+  deleted_utc_ts TIMESTAMP(0)
 )
   ORGANIZE BY ROW
   IN dat_docstore INDEX in idx_docstore

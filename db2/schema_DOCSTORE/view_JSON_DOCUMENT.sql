@@ -11,7 +11,7 @@ SELECT
   i.document_id,
   i.inserted_utc_ts,
   i.document_type_id,
-  i.external_ref,
+  e.external_ref,
   i.is_valid_json,
   j.json_document
 FROM
@@ -21,4 +21,9 @@ FROM
     ON
       j.document_id = i.document_id AND
       j.partition_num = i.partition_num AND
-      deleted_utc_ts IS NULL;
+      i.deleted_utc_ts IS NULL
+    LEFT OUTER JOIN
+  external_reference AS e
+    ON
+      e.external_ref_id = i.external_ref_id AND
+      e.deleted_utc_ts IS NULL;

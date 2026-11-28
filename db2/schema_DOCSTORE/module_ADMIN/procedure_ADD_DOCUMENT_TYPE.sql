@@ -25,5 +25,5 @@ BEGIN ATOMIC
     );
 
   -- Add audit entry
-  CALL private.log_action('ADD_DOCUMENT_TYPE', NULL, p_document_type_id, NULL, NULL);
+  CALL private.log_action('ADD_DOCUMENT_TYPE', NULL, NULL, p_document_type_id, NULL, NULL);
 END@

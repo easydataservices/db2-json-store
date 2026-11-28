@@ -54,7 +54,6 @@ db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_GET_PARTITION_NUM.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_INVALID_JSON_BLOCKED.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_JSON_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_JSON_ARRAY.sql
-db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_NEW_EXTERNAL_REF.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_JSON_PATH.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_TIDY_JSON_PATH.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_ADDER.sql
@@ -68,6 +67,8 @@ db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_REMOVE_INDEX_ENTRY.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_LOG_ACTION.sql
 
 db2 -tf ./schema_DOCSTORE/module_JDOC.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_IS_DUPLICATE_EXTERNAL_REF_BLOCKED.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_EXTERNAL_REF_ID.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_TAGS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_DOCUMENT.sql

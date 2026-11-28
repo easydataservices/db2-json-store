@@ -25,4 +25,4 @@ ADD CONSTRAINT doctag_docind_fk1 FOREIGN KEY (document_id) REFERENCES docind;
 ALTER TABLE doctag
 ADD CONSTRAINT doctag_tagzzz_fk1 FOREIGN KEY (document_type_id, tag_id) REFERENCES tagzzz;
 
-CREATE UNIQUE INDEX doctag_ix1 ON doctag(document_type_id, tag_id);
+CREATE INDEX doctag_ix1 ON doctag(document_type_id, tag_id);

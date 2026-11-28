@@ -6,6 +6,7 @@ CREATE TABLE audlog
   log_utc_ts TIMESTAMP(0) NOT NULL,
   user_name VARCHAR(128) NOT NULL,
   action VARCHAR(30) NOT NULL,
+  external_ref_id BIGINT,
   document_id BIGINT,
   document_type_id SMALLINT,
   tag_id SMALLINT,
@@ -29,12 +30,15 @@ ADD CONSTRAINT audlog_c1 CHECK
       'ADD_DOCUMENT',
       'ADD_DOCUMENT_TYPE',
       'ADD_INDEX',
+      'ADD_TAG',
       'ALLOW_DUPLICATE_REF',
       'ALLOW_INVALID_JSON',
       'BLOCK_DUPLICATE_REF',
       'BLOCK_INVALID_JSON',
+      'CHANGE_TAG',
       'REMOVE_DOCUMENT',
-      'REMOVE_INDEX'
+      'REMOVE_INDEX',
+      'REMOVE_TAG'
     )
 );
 

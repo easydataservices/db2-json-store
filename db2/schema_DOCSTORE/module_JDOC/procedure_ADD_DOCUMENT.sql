@@ -3,15 +3,19 @@ ADD PROCEDURE add_document
 (
   INOUT p_document_id BIGINT,
   p_document_type_id SMALLINT,
-  p_external_ref VARCHAR(30),
+  p_external_ref VARCHAR(60),
   p_tags_json_array VARCHAR(2000),
   p_json_document CLOB(2M)
 )
 BEGIN
+  DECLARE v_utc_ts TIMESTAMP(0);
   DECLARE v_check BOOLEAN;
   DECLARE v_is_valid_json BOOLEAN;
   DECLARE v_partition_num SMALLINT;
-  DECLARE v_is_new_external_ref BOOLEAN;
+  DECLARE v_external_ref_id BIGINT;
+
+  -- Set UTC time
+  SET v_utc_ts = CURRENT_TIMESTAMP - CURRENT_TIMEZONE;
 
   -- Check user is authorised to add document
   SET v_check = private.is_adder(p_document_type_id);
@@ -29,38 +33,36 @@ BEGIN
     END IF;
   END IF;
 
-  -- Check for whether supplied external reference is new, and reject disallowed duplicate
+  -- Look up supplied external reference if it exists, or reject duplicate if disallowed
   IF p_external_ref IS NOT NULL THEN
-    SET v_is_new_external_ref = private.is_new_external_ref(p_document_type_id, p_external_ref);
+    SET v_external_ref_id = get_external_ref_id(p_document_type_id, p_external_ref);
+    IF v_external_ref_id IS NOT NULL AND is_duplicate_external_ref_blocked(p_document_type_id) THEN
+      SIGNAL SQLSTATE 'DS301' SET MESSAGE_TEXT = 'Disallowed duplicate EXTERNAL_REF';
+    END IF;
   END IF;
 
-  -- Set document identifier (if unset) and partition number
+  -- Set document identifier (if unset)
   IF p_document_id IS NULL THEN
     SET p_document_id = NEXT VALUE FOR document_id;
   END IF;
+
+  -- Set the partition number based on hashed control value
   SET v_partition_num = private.get_partition_num(p_document_id);
 
   -- Perform updates
   BEGIN ATOMIC
-    -- Insert external reference if supplied, and not already done
-    IF p_external_ref IS NOT NULL AND v_is_new_external_ref THEN
-      INSERT INTO external_reference(external_ref, document_type_id) VALUES (p_external_ref, p_document_type_id);
+    -- Insert external reference (if new, using document identifier for external reference identifier)
+    IF p_external_ref IS NOT NULL AND v_external_ref_id IS NULL THEN
+      SET v_external_ref_id = p_document_id;
+      INSERT INTO external_reference(external_ref_id, document_type_id, external_ref, inserted_utc_ts)
+      VALUES
+        (p_document_id, p_document_type_id, p_external_ref, v_utc_ts);
     END IF;
 
     -- Insert the index row
-    INSERT INTO document_index
-    (
-      document_id, partition_num, document_type_id, inserted_utc_ts, is_valid_json, external_ref
-    )
+    INSERT INTO document_index(document_id, partition_num, document_type_id, inserted_utc_ts, is_valid_json, external_ref_id)
     VALUES
-      (
-        p_document_id,
-        v_partition_num,
-        p_document_type_id,
-        CURRENT_TIMESTAMP - CURRENT_TIMEZONE,
-        v_is_valid_json,
-        p_external_ref
-      );
+      (p_document_id, v_partition_num, p_document_type_id, v_utc_ts, v_is_valid_json, v_external_ref_id);
 
     -- Insert JSON row
     INSERT INTO document_json(document_id, partition_num, json_document)
@@ -108,11 +110,11 @@ BEGIN
         END IF; 
         INSERT INTO document_tag(document_id, document_type_id, tag_id, inserted_utc_ts, value)
         VALUES
-          (p_document_id, p_document_type_id, r.tag_id, CURRENT_TIMESTAMP - CURRENT_TIMEZONE, r.value);
+          (p_document_id, p_document_type_id, r.tag_id, v_utc_ts, r.value);
       END FOR;
     END IF;
   
     -- Add audit entry
-    CALL private.log_action('ADD_DOCUMENT', p_document_id, p_document_type_id, NULL, NULL);
+    CALL private.log_action('ADD_DOCUMENT', NULL, p_document_id, p_document_type_id, NULL, NULL);
   END;
 END@

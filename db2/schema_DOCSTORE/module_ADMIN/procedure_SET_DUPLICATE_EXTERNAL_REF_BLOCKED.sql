@@ -20,9 +20,9 @@ BEGIN
   
     -- Add audit entry
     IF p_is_blocked THEN
-      CALL private.log_action('BLOCK_DUPLICATE_REF', NULL, p_document_type_id, NULL, NULL);
+      CALL private.log_action('BLOCK_DUPLICATE_REF', NULL, NULL, p_document_type_id, NULL, NULL);
     ELSE
-      CALL private.log_action('ALLOW_DUPLICATE_REF', NULL, p_document_type_id, NULL, NULL);
+      CALL private.log_action('ALLOW_DUPLICATE_REF', NULL, NULL, p_document_type_id, NULL, NULL);
     END IF;
   END;
 END@

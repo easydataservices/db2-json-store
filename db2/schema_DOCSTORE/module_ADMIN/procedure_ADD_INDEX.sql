@@ -30,6 +30,6 @@ BEGIN
       (p_index_id, p_index_name, p_document_type_id, private.tidy_json_path(p_json_path), p_value_data_type, v_utc_ts);
 
     -- Add audit entry
-    CALL private.log_action('ADD_INDEX', NULL, p_document_type_id, NULL, p_index_id);
+    CALL private.log_action('ADD_INDEX', NULL, NULL, p_document_type_id, NULL, p_index_id);
   END;
 END@

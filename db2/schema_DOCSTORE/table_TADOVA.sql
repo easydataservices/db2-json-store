@@ -4,7 +4,9 @@ CREATE TABLE tadova
 (
   document_type_id SMALLINT NOT NULL,
   tag_id SMALLINT NOT NULL,
-  domain_value VARCHAR(60) NOT NULL
+  domain_value VARCHAR(60) NOT NULL,
+  inserted_utc_ts TIMESTAMP(0) NOT NULL,
+  deleted_utc_ts TIMESTAMP(0)
 )
   ORGANIZE BY ROW
   IN dat_docstore INDEX in idx_docstore

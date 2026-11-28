@@ -34,6 +34,6 @@ BEGIN
       document_id = p_document_id;
     
     -- Add audit entry
-    CALL private.log_action('REMOVE_DOCUMENT', p_document_id, v_document_type_id, NULL, NULL);
+    CALL private.log_action('REMOVE_DOCUMENT', NULL, p_document_id, v_document_type_id, NULL, NULL);
   END;
 END@
