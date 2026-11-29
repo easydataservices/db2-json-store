@@ -25,4 +25,10 @@ ADD CONSTRAINT exreta_extref_fk1 FOREIGN KEY (external_ref_id) REFERENCES extref
 ALTER TABLE exreta
 ADD CONSTRAINT exreta_tagzzz_fk1 FOREIGN KEY (document_type_id, tag_id) REFERENCES tagzzz;
 
+ALTER TABLE exreta
+ADD CONSTRAINT exreta_c1 CHECK (tag_id > 0);
+
+ALTER TABLE exreta
+ADD CONSTRAINT exreta_c2 CHECK (deleted_utc_ts >= inserted_utc_ts);
+
 CREATE INDEX exreta_ix1 ON exreta(document_type_id, tag_id);

@@ -1,4 +1,4 @@
-ALTER MODULE indexer
+ALTER MODULE batch
 ADD PROCEDURE purge_index(p_document_type_id SMALLINT, p_index_name VARCHAR(30))
 BEGIN
   DECLARE v_utc_ts TIMESTAMP(0);

@@ -1,6 +1,6 @@
-CREATE OR REPLACE MODULE indexer;
+CREATE OR REPLACE MODULE batch;
 
-ALTER MODULE indexer
+ALTER MODULE batch
 ADD TYPE control_row AS ROW
 (
   build_commit_limit SMALLINT,
@@ -10,13 +10,13 @@ ADD TYPE control_row AS ROW
   is_stop_requested BOOLEAN
 );
 
-ALTER MODULE indexer
+ALTER MODULE batch
 ADD TYPE history_row AS ROW(row_count BIGINT, is_complete BOOLEAN);
 
 -- Build an index
-ALTER MODULE indexer
+ALTER MODULE batch
 PUBLISH PROCEDURE build_index(p_document_type_id SMALLINT, p_index_name VARCHAR(30));
 
 -- Purge an index
-ALTER MODULE indexer
+ALTER MODULE batch
 PUBLISH PROCEDURE purge_index(p_document_type_id SMALLINT, p_index_name VARCHAR(30));
