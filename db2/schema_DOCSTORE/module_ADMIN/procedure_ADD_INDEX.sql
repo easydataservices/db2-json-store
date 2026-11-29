@@ -11,9 +11,6 @@ ADD PROCEDURE add_index
 BEGIN
   DECLARE v_utc_ts TIMESTAMP(0);
 
-  -- Set UTC time
-  SET v_utc_ts = CURRENT_TIMESTAMP - CURRENT_TIMEZONE;
-
   -- Validate JSON path
   IF NOT private.is_json_path(p_json_path) THEN
     SIGNAL SQLSTATE 'DS202' SET MESSAGE_TEXT = 'Invalid JSON path';
@@ -25,6 +22,10 @@ BEGIN
 
   -- Perform updates
   BEGIN ATOMIC
+    -- Set UTC time
+    SET v_utc_ts = CURRENT_TIMESTAMP - CURRENT_TIMEZONE;
+
+    -- Insert index row
     INSERT INTO json_index(index_id, index_name, document_type_id, json_path, value_data_type, inserted_utc_ts)
     VALUES
       (p_index_id, p_index_name, p_document_type_id, private.tidy_json_path(p_json_path), p_value_data_type, v_utc_ts);

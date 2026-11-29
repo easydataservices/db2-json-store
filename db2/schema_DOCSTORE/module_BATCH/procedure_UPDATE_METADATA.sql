@@ -1,4 +1,4 @@
-ALTER MODULE indexer
+ALTER MODULE batch
 ADD PROCEDURE update_metadata
 (
   p_index_id SMALLINT,

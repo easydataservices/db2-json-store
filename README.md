@@ -35,7 +35,7 @@ The page contains instructions for building the schema in a new database. See [d
 
 ## Simple demo with SQL API
 
-Basic functionality for storing and retrieving JSON documents. See [docs/SIMPLE_SQL_DEMO.md](docs/SIMPLE_SQL_DEMO.md).
+Basic functionality for storing and retrieving JSON documents. See [docs/SIMPLE_DEMO.md](docs/SIMPLE_DEMO.md).
 
 ## JSON indexing demo with SQL API
 

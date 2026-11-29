@@ -14,9 +14,6 @@ BEGIN
   DECLARE v_partition_num SMALLINT;
   DECLARE v_external_ref_id BIGINT;
 
-  -- Set UTC time
-  SET v_utc_ts = CURRENT_TIMESTAMP - CURRENT_TIMEZONE;
-
   -- Check user is authorised to add document
   SET v_check = private.is_adder(p_document_type_id);
 
@@ -51,6 +48,9 @@ BEGIN
 
   -- Perform updates
   BEGIN ATOMIC
+    -- Set UTC time
+    SET v_utc_ts = CURRENT_TIMESTAMP - CURRENT_TIMEZONE;
+
     -- Insert external reference (if new, using document identifier for external reference identifier)
     IF p_external_ref IS NOT NULL AND v_external_ref_id IS NULL THEN
       SET v_external_ref_id = p_document_id;
@@ -75,46 +75,13 @@ BEGIN
     DO
       CALL private.add_index_entry(p_document_id, r.index_id, p_json_document);
     END FOR;
-    
-      -- Insert JSON tags
-    IF p_tags_json_array IS NOT NULL THEN
-      FOR r AS
-        SELECT
-          t.tag_id, t.is_value_required, t.is_domain_checked, p.value, v.domain_value
-        FROM
-          TABLE(get_tags(p_tags_json_array)) AS p
-            LEFT OUTER JOIN
-          tag AS t
-            ON
-              t.tag = p.tag AND
-              t.document_type_id = p_document_type_id AND
-              t.tag_type = 'DOCUMENT'
-            LEFT OUTER JOIN
-          tag_domain_value AS v
-            ON
-              v.tag_id = t.tag_id AND
-              v.document_type_id = p_document_type_id AND
-              v.domain_value = p.value
-      DO
-        IF r.tag_id IS NULL THEN
-          SIGNAL SQLSTATE 'DS204' SET MESSAGE_TEXT = 'Invalid document tag';
-        END IF; 
-        IF r.is_value_required AND r.value IS NULL THEN
-          SIGNAL SQLSTATE 'DS206' SET MESSAGE_TEXT = 'Tag requires a value';
-        END IF; 
-        IF NOT r.is_value_required AND r.value IS NOT NULL THEN
-          SIGNAL SQLSTATE 'DS207' SET MESSAGE_TEXT = 'Tag does not permit any value';
-        END IF; 
-        IF NOT r.is_domain_checked AND r.domain_value IS NOT NULL THEN
-          SIGNAL SQLSTATE 'DS208' SET MESSAGE_TEXT = 'Tag value is not in value domain';
-        END IF; 
-        INSERT INTO document_tag(document_id, document_type_id, tag_id, inserted_utc_ts, value)
-        VALUES
-          (p_document_id, p_document_type_id, r.tag_id, v_utc_ts, r.value);
-      END FOR;
-    END IF;
   
     -- Add audit entry
     CALL private.log_action('ADD_DOCUMENT', NULL, p_document_id, p_document_type_id, NULL, NULL);
+    
+    -- Set document tags
+    IF p_tags_json_array IS NOT NULL THEN
+      CALL jdoc.set_document_tags(p_document_id, p_tags_json_array);
+    END IF;
   END;
 END@

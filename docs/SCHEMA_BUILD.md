@@ -59,6 +59,8 @@ db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_TIDY_JSON_PATH.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_ADDER.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_REMOVER.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_VIEWER.sql
+db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_TAG_DEFINER.sql
+db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_TAG_SETTER.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_ADD_INDEX_BIGINT_ENTRY.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_ADD_INDEX_DOUBLE_ENTRY.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_ADD_INDEX_VARCHAR_ENTRY.sql
@@ -74,6 +76,13 @@ db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_ALL_DOCUMENTS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_TAG.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_TAG_DOMAIN_VALUE.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_TAG.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_TAG_DOMAIN_VALUE.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_SET_DOCUMENT_TAGS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_UNSET_DOCUMENT_TAGS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT_TAGS.sql
 
 db2 -tf ./schema_DOCSTORE/module_ADMIN.sql
 db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_ADD_DOCUMENT_TYPE.sql
@@ -90,10 +99,10 @@ db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_GET_INDEXES.sql
 
 Execute these commands to add JSON indexing support.
 ```
-db2 -tf ./schema_DOCSTORE/module_INDEXER.sql
-db2 -td@ -f ./schema_DOCSTORE/module_INDEXER/procedure_UPDATE_METADATA.sql
-db2 -td@ -f ./schema_DOCSTORE/module_INDEXER/procedure_BUILD_INDEX.sql
-db2 -td@ -f ./schema_DOCSTORE/module_INDEXER/procedure_PURGE_INDEX.sql
+db2 -tf ./schema_DOCSTORE/module_BATCH.sql
+db2 -td@ -f ./schema_DOCSTORE/module_BATCH/procedure_UPDATE_METADATA.sql
+db2 -td@ -f ./schema_DOCSTORE/module_BATCH/procedure_BUILD_INDEX.sql
+db2 -td@ -f ./schema_DOCSTORE/module_BATCH/procedure_PURGE_INDEX.sql
 
 db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_ADD_INDEX.sql
 db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_REMOVE_INDEX.sql

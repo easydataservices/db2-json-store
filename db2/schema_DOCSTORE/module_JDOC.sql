@@ -40,3 +40,48 @@ PUBLISH FUNCTION get_all_documents(p_document_type_id SMALLINT)
     is_valid_json BOOLEAN,
     json_document CLOB(2M)
   );
+
+-- Add a document tag for the specified document type
+ALTER MODULE jdoc
+PUBLISH PROCEDURE add_tag
+(
+  p_document_type_id SMALLINT,
+  p_tag_type VARCHAR(20),
+  p_tag_id SMALLINT,
+  p_tag VARCHAR(30),
+  p_is_value_required BOOLEAN,
+  p_is_domain_checked BOOLEAN
+);
+
+-- Add a tag domain value
+ALTER MODULE jdoc
+PUBLISH PROCEDURE add_tag_domain_value(p_document_type_id SMALLINT, p_tag_id SMALLINT, p_domain_value VARCHAR(60));
+
+-- Remove a document tag from the specified document type
+ALTER MODULE jdoc
+PUBLISH PROCEDURE remove_tag(p_document_type_id SMALLINT, p_tag_id SMALLINT);
+
+-- Remove a tag domain value
+ALTER MODULE jdoc
+PUBLISH PROCEDURE remove_tag_domain_value(p_document_type_id SMALLINT, p_tag_id SMALLINT, p_domain_value VARCHAR(60));
+
+-- Set tags for specified document
+ALTER MODULE jdoc
+PUBLISH PROCEDURE set_document_tags(p_document_id BIGINT, p_tags_json_array VARCHAR(2000));
+
+-- Unset tags for specified document
+ALTER MODULE jdoc
+PUBLISH PROCEDURE unset_document_tags(p_document_id BIGINT, p_tags_json_array VARCHAR(2000));
+
+-- Retrieve current tags for specified document
+ALTER MODULE jdoc
+PUBLISH FUNCTION get_document_tags(p_document_id BIGINT)
+  RETURNS TABLE
+  (
+    document_id BIGINT,
+    document_type_id SMALLINT,
+    tag_id SMALLINT,
+    tag VARCHAR(30),
+    inserted_utc_ts TIMESTAMP(0),
+    value VARCHAR(60)
+  );

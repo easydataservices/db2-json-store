@@ -55,3 +55,11 @@ PUBLISH FUNCTION is_remover(p_document_type_id SMALLINT) RETURNS BOOLEAN;
 -- Validate whether user can view documents of the specified document type
 ALTER MODULE private
 PUBLISH FUNCTION is_viewer(p_document_type_id SMALLINT) RETURNS BOOLEAN;
+
+-- Validate whether user can configure tags for the specified document type
+ALTER MODULE private
+PUBLISH FUNCTION is_tag_definer(p_document_type_id SMALLINT) RETURNS BOOLEAN;
+
+-- Validate whether user can set or unset tags for the specified document type
+ALTER MODULE private
+PUBLISH FUNCTION is_tag_setter(p_document_type_id SMALLINT) RETURNS BOOLEAN;

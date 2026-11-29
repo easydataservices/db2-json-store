@@ -28,17 +28,23 @@ ADD CONSTRAINT audlog_c1 CHECK
   action IN
     (
       'ADD_DOCUMENT',
+      'ADD_DOCUMENT_TAG',
       'ADD_DOCUMENT_TYPE',
+      'ADD_EXTERNAL_REF_TAG',
       'ADD_INDEX',
-      'ADD_TAG',
+      'ADD_TAG_DOMAIN_VALUE',
       'ALLOW_DUPLICATE_REF',
       'ALLOW_INVALID_JSON',
       'BLOCK_DUPLICATE_REF',
       'BLOCK_INVALID_JSON',
       'CHANGE_TAG',
       'REMOVE_DOCUMENT',
+      'REMOVE_DOCUMENT_TAG',
+      'REMOVE_EXTERNAL_REF_TAG',
       'REMOVE_INDEX',
-      'REMOVE_TAG'
+      'REMOVE_TAG_DOMAIN_VALUE',
+      'SET_TAG',
+      'UNSET_TAG'
     )
 );
 

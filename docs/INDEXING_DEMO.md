@@ -9,22 +9,34 @@ See also:
 
 As the SECADM user, 
 ```
-CREATE ROLE add_payment_doc;
+CREATE ROLE view_payment;
 DB20000I  The SQL command completed successfully.
 
-CREATE ROLE remove_payment_doc;
+CREATE ROLE add_payment;
 DB20000I  The SQL command completed successfully.
 
-CREATE ROLE view_payment_doc;
+CREATE ROLE remove_payment;
 DB20000I  The SQL command completed successfully.
 
-GRANT ROLE add_payment_doc TO USER JEREMY;
+CREATE ROLE define_tag_payment;
 DB20000I  The SQL command completed successfully.
 
-GRANT ROLE remove_payment_doc TO USER JEREMY;
+CREATE ROLE set_tag_payment;
 DB20000I  The SQL command completed successfully.
 
-GRANT ROLE view_payment_doc TO USER JEREMY;
+GRANT ROLE view_payment TO USER JEREMY;
+DB20000I  The SQL command completed successfully.
+
+GRANT ROLE add_payment TO USER JEREMY;
+DB20000I  The SQL command completed successfully.
+
+GRANT ROLE remove_payment TO USER JEREMY;
+DB20000I  The SQL command completed successfully.
+
+GRANT ROLE define_tag_payment TO USER JEREMY;
+DB20000I  The SQL command completed successfully.
+
+GRANT ROLE set_tag_payment TO USER JEREMY;
 DB20000I  The SQL command completed successfully.
 ```
 
@@ -32,7 +44,7 @@ DB20000I  The SQL command completed successfully.
 
 As the admin user, add a new Payment document type:
 ```
-CALL admin.add_document_type(2, 'Payment', 'VIEW_PAYMENT_DOC', 'ADD_PAYMENT_DOC', 'REMOVE_PAYMENT_DOC', 'ADD_PAYMENT_DOC');
+CALL admin.add_document_type(2, 'Payment', 'VIEW_PAYMENT', 'ADD_PAYMENT', 'REMOVE_PAYMENT', 'DEFINE_TAG_PAYMENT', 'SET_TAG_PAYMENT');
 
   Return Status = 0
 ```
@@ -101,13 +113,13 @@ INDEX_ENTRY_COUNT
 The index is still shown as build pending, and cannot be used:
 ```
 SELECT
-  index_id, index_name, CAST(json_path AS VARCHAR(30)) AS json_path, value_data_type, inserted_utc_ts, is_build_pending, is_delete_pending
+  index_id,index_name, CAST(json_path AS VARCHAR(30)) AS json_path, value_data_type, inserted_utc_ts, is_build_pending, is_delete_pending
 FROM
   TABLE(info.get_indexes(2));
 
 INDEX_ID INDEX_NAME                     JSON_PATH                      VALUE_DATA_TYPE      INSERTED_UTC_TS     IS_BUILD_PENDING IS_DELETE_PENDING
 -------- ------------------------------ ------------------------------ -------------------- ------------------- ---------------- -----------------
-       1 ACCOUNT_NUM                    $.account_num                  BIGINT               2026-11-27-05.56.02                1                 0
+       1 ACCOUNT_NUM                    $.account_num                  BIGINT               2026-11-29-18.59.19                1                 0
 
   1 record(s) selected.
 ```
@@ -117,7 +129,7 @@ INDEX_ID INDEX_NAME                     JSON_PATH                      VALUE_DAT
 
 Call the stored procedure for building indexes:
 ```
-CALL indexer.build_index(2, 'ACCOUNT_NUM');
+CALL batch.build_index(2, 'ACCOUNT_NUM');
 
   Return Status = 0
 ```
@@ -133,7 +145,7 @@ FROM
 
 INDEX_ID INDEX_NAME                     JSON_PATH                      VALUE_DATA_TYPE      INSERTED_UTC_TS     IS_BUILD_PENDING IS_DELETE_PENDING
 -------- ------------------------------ ------------------------------ -------------------- ------------------- ---------------- -----------------
-       1 ACCOUNT_NUM                    $.account_num                  BIGINT               2026-11-22-11.18.40                0                 0
+       1 ACCOUNT_NUM                    $.account_num                  BIGINT               2026-11-29-18.59.19                0                 0
 
   1 record(s) selected.
 ```
@@ -161,20 +173,22 @@ SELECT * FROM (VALUES CURRENT_TIMESTAMP(3)) AS t(end_ts);
 
 START_TS               
 -----------------------
-2026-11-27-19.45.54.894
+2026-11-30-08.04.59.191
 
   1 record(s) selected.
 
+
 DOCUMENT_ID          ACCOUNT_NUM          DOCUMENT_TYPE_NAME             INSERTED_UTC_TS    
 -------------------- -------------------- ------------------------------ -------------------
-                3127                 3123 Payment                        2026-11-27-05.54.05
-                8027                 3123 Payment                        2026-11-27-05.57.20
+                3127                 3123 Payment                        2026-11-29-18.58.23
+                8027                 3123 Payment                        2026-11-29-19.00.39
 
   2 record(s) selected.
 
+
 END_TS                 
 -----------------------
-2026-11-27-19.45.54.914
+2026-11-30-08.04.59.222
 
   1 record(s) selected.
 ```
@@ -199,25 +213,27 @@ SELECT * FROM (VALUES CURRENT_TIMESTAMP(3)) AS t(end_ts);
 
 START_TS               
 -----------------------
-2026-11-27-19.49.03.717
+2026-11-30-08.06.08.155
 
   1 record(s) selected.
 
+
 DOCUMENT_ID          ACCOUNT_NUM          DOCUMENT_TYPE_NAME             INSERTED_UTC_TS    
 -------------------- -------------------- ------------------------------ -------------------
-                3127                 3123 Payment                        2026-11-27-05.54.05
-                8027                 3123 Payment                        2026-11-27-05.57.20
+                3127                 3123 Payment                        2026-11-29-18.58.23
+                8027                 3123 Payment                        2026-11-29-19.00.39
 
   2 record(s) selected.
 
+
 END_TS                 
 -----------------------
-2026-11-27-19.49.07.661
+2026-11-30-08.06.11.766
 
   1 record(s) selected.
 ```
 
-In the above example, the indexed query took 0.02 seconds, versus almost 4 seconds for the equivalent unindexed query.
+In the above example, the indexed query took 0.031 seconds, versus over 3 seconds for the equivalent unindexed query.
 
 ## Remove an index
 
@@ -237,14 +253,14 @@ FROM
 
 INDEX_ID INDEX_NAME                     JSON_PATH                      VALUE_DATA_TYPE      INSERTED_UTC_TS     IS_BUILD_PENDING IS_DELETE_PENDING
 -------- ------------------------------ ------------------------------ -------------------- ------------------- ---------------- -----------------
-       1 ACCOUNT_NUM                    $.account_num                  BIGINT               2026-11-27-05.56.02                0                 1
+       1 ACCOUNT_NUM                    $.account_num                  BIGINT               2026-11-29-18.59.19                0                 1
 
   1 record(s) selected.
 ```
 
 Call the stored procedure for purging indexes:
 ```
-CALL indexer.purge_index(2, 'ACCOUNT_NUM');
+CALL batch.purge_index(2, 'ACCOUNT_NUM');
 
   Return Status = 0
 ```
