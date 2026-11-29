@@ -1,6 +1,6 @@
 # db2-json-store
 
-Enterprise repository for storage and retrieval of JSON documents.
+Enterprise repository for storage and retrieval of JSON documents, with support for tagging and indexing
 
 ## Overview
 
@@ -27,7 +27,7 @@ The objective is a generic JSON document store designed with low maintenance in 
   * LOBs inlined when possible, and compressed for smaller storage footprint
   * Round-robin writes avoid partition size skew
 
-> Note: It is intended to add a document tagging feature and Java API in future releases.
+> Note: It is intended to add a external reference tag support and a Java API in future releases.
 
 ## Schema build instructions
 
@@ -40,3 +40,7 @@ Basic functionality for storing and retrieving JSON documents. See [docs/SIMPLE_
 ## JSON indexing demo with SQL API
 
 Support for indexing values held in the stored JSON documents. See [docs/INDEXING_DEMO.md](docs/INDEXING_DEMO.md).
+
+## Tagging demo with SQL API
+
+Initial support for document tags. See [docs/TAGS_DEMO.md](docs/TAGS_DEMO.md).
