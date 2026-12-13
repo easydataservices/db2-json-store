@@ -8,7 +8,7 @@ The objective is a generic JSON document store designed with low maintenance in 
 
 * Heterogenous: Stores different types of JSON document (i.e. with different schemas) in the same store
   * Adding a new type of JSON document requires no new tables
-* Multi-tenancy: Fine-grain access control determines who can read and write JSON documents of a particular type
+* Multi-tenancy: Fine-grain access control determines who can read and write JSON documents for each document type
 * Correctness: Only syntactically correct JSON can be stored
   * Or if users permit incorrect JSON to be stored, it is automatically flagged as invalid
 * Faithfulness: JSON is stored as text, not converted to BSON
@@ -27,7 +27,7 @@ The objective is a generic JSON document store designed with low maintenance in 
   * LOBs inlined when possible, and compressed for smaller storage footprint
   * Round-robin writes avoid partition size skew
 
-> Note: It is intended to add a external reference tag support and a Java API in future releases.
+> Note: It is intended to add external reference tag support and a Java API in future releases.
 
 ## Schema build instructions
 

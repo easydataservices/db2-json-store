@@ -21,3 +21,11 @@ PUBLISH FUNCTION document_type_id(p_document_type_name VARCHAR(30)) RETURNS SMAL
 -- Return document type name for specified document type identifier
 ALTER MODULE info
 PUBLISH FUNCTION document_type_name(p_document_type_id SMALLINT) RETURNS VARCHAR(30);
+
+-- Return document tag identifier for specified document tag name
+ALTER MODULE info
+PUBLISH FUNCTION document_tag_id(p_document_type_id SMALLINT, p_tag VARCHAR(30)) RETURNS SMALLINT;
+
+-- Return document tag name for specified document tag identifier
+ALTER MODULE info
+PUBLISH FUNCTION document_tag_name(p_document_type_id SMALLINT, p_tag_id SMALLINT) RETURNS VARCHAR(30);

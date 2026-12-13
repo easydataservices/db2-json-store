@@ -24,4 +24,7 @@ ALTER TABLE doctyp
 ADD CONSTRAINT doctyp_uk1 UNIQUE (document_type_name);
 
 ALTER TABLE doctyp
-ADD CONSTRAINT doctyp_c1 CHECK (document_type_name != '');
+ADD CONSTRAINT doctyp_c1 CHECK (document_type_id > 0);
+
+ALTER TABLE doctyp
+ADD CONSTRAINT doctyp_c2 CHECK (document_type_name != '');

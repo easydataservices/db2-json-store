@@ -40,7 +40,7 @@ SELECT * FROM TABLE(jdoc.get_document_tags(1001));
 
 DOCUMENT_ID          DOCUMENT_TYPE_ID TAG_ID TAG                            INSERTED_UTC_TS     VALUE                                                       
 -------------------- ---------------- ------ ------------------------------ ------------------- ------------------------------------------------------------
-                1001                2      1 FRAUD_CHECK_PENDING            2026-11-29-19.32.54 -                                                           
+                1001                2      1 FRAUD_CHECK_PENDING            2026-12-11-19.40.24 -                                                           
 
   1 record(s) selected.
 ```
@@ -57,9 +57,9 @@ SELECT * FROM TABLE(jdoc.get_document_tags(1001));
 
 DOCUMENT_ID          DOCUMENT_TYPE_ID TAG_ID TAG                            INSERTED_UTC_TS     VALUE                                                       
 -------------------- ---------------- ------ ------------------------------ ------------------- ------------------------------------------------------------
-                1001                2      1 FRAUD_CHECK_PENDING            2026-11-29-19.32.54 -                                                           
-                1001                2      2 FRAUD_CHECK                    2026-11-29-19.40.02 CLEAR                                                       
-                1001                2      3 FRAUD_CHECK_SCORE              2026-11-29-19.40.02 2                                                           
+                1001                2      1 FRAUD_CHECK_PENDING            2026-12-11-19.40.24 -                                                           
+                1001                2      2 FRAUD_CHECK                    2026-12-11-19.40.43 CLEAR                                                       
+                1001                2      3 FRAUD_CHECK_SCORE              2026-12-11-19.40.43 2                                                           
 
   3 record(s) selected.
 ```
@@ -76,8 +76,8 @@ SELECT * FROM TABLE(jdoc.get_document_tags(1001));
 
 DOCUMENT_ID          DOCUMENT_TYPE_ID TAG_ID TAG                            INSERTED_UTC_TS     VALUE                                                       
 -------------------- ---------------- ------ ------------------------------ ------------------- ------------------------------------------------------------
-                1001                2      2 FRAUD_CHECK                    2026-11-29-19.40.02 CLEAR                                                       
-                1001                2      3 FRAUD_CHECK_SCORE              2026-11-29-19.40.02 2                                                           
+                1001                2      2 FRAUD_CHECK                    2026-12-11-19.40.43 CLEAR                                                       
+                1001                2      3 FRAUD_CHECK_SCORE              2026-12-11-19.40.43 2                                                           
 
   2 record(s) selected.
 ```
@@ -90,21 +90,21 @@ SELECT
 FROM
   audit_log
 WHERE
-  log_utc_ts >= '2026-11-29-19.27.00'
+  log_id > 9014
 ORDER BY
   log_id;
 
 LOG_ID               LOG_UTC_TS          USER_NAME            ACTION                         DOCUMENT_ID          DOCUMENT_TYPE_ID TAG_ID INDEX_ID
 -------------------- ------------------- -------------------- ------------------------------ -------------------- ---------------- ------ --------
-                9012 2026-11-29-19.27.12 JEREMY               ADD_DOCUMENT_TAG                                  -                2      1        -
-                9013 2026-11-29-19.27.22 JEREMY               ADD_DOCUMENT_TAG                                  -                2      2        -
-                9014 2026-11-29-19.28.28 JEREMY               ADD_TAG_DOMAIN_VALUE                              -                2      2        -
-                9015 2026-11-29-19.28.34 JEREMY               ADD_TAG_DOMAIN_VALUE                              -                2      2        -
-                9016 2026-11-29-19.29.25 JEREMY               ADD_DOCUMENT_TAG                                  -                2      3        -
-                9017 2026-11-29-19.32.54 JEREMY               SET_TAG                                        1001                2      1        -
-                9018 2026-11-29-19.40.02 JEREMY               SET_TAG                                        1001                2      2        -
-                9019 2026-11-29-19.40.02 JEREMY               SET_TAG                                        1001                2      3        -
-                9020 2026-11-29-19.41.46 JEREMY               UNSET_TAG                                      1001                2      1        -
+                9015 2026-12-11-19.39.56 JEREMY               ADD_DOCUMENT_TAG                                  -                2      1        -
+                9016 2026-12-11-19.40.01 JEREMY               ADD_DOCUMENT_TAG                                  -                2      2        -
+                9017 2026-12-11-19.40.08 JEREMY               ADD_TAG_DOMAIN_VALUE                              -                2      2        -
+                9018 2026-12-11-19.40.14 JEREMY               ADD_TAG_DOMAIN_VALUE                              -                2      2        -
+                9019 2026-12-11-19.40.18 JEREMY               ADD_DOCUMENT_TAG                                  -                2      3        -
+                9020 2026-12-11-19.40.24 JEREMY               SET_TAG                                        1001                2      1        -
+                9021 2026-12-11-19.40.43 JEREMY               SET_TAG                                        1001                2      2        -
+                9022 2026-12-11-19.40.43 JEREMY               SET_TAG                                        1001                2      3        -
+                9023 2026-12-11-19.41.26 JEREMY               UNSET_TAG                                      1001                2      1        -
 
   9 record(s) selected.
 ```

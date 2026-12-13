@@ -83,7 +83,7 @@ CALL jdoc.add_document(NULL, 1, '2025v1_CleanFresh', null, '{"name" : "Clean & F
 SELECT
   document_id,
   inserted_utc_ts,
-  document_type_name,
+  info.document_type_name(document_type_id) AS document_type_name,
   external_ref,
   cast(json_document AS VARCHAR(85)) AS json_document
 FROM
@@ -91,7 +91,7 @@ FROM
 
 DOCUMENT_ID          INSERTED_UTC_TS     DOCUMENT_TYPE_NAME             EXTERNAL_REF                   JSON_DOCUMENT                                                                        
 -------------------- ------------------- ------------------------------ ------------------------------ -------------------------------------------------------------------------------------
-                   1 2026-11-29-18.47.02 Organisation                   2026v1_ACME                    {"name" : "ACME Corp", "sector" : "Conglomerate", "account_num" : 1234}              
+                   1 2026-12-11-11.13.43 Organisation                   2026v1_ACME                    {"name" : "ACME Corp", "sector" : "Conglomerate", "account_num" : 1234}              
 
   1 record(s) selected.
 
@@ -104,7 +104,7 @@ CALL jdoc.remove_document(1);
 SELECT
   document_id,
   inserted_utc_ts,
-  document_type_name,
+  info.document_type_name(document_type_id) AS document_type_name,
   external_ref,
   cast(json_document AS VARCHAR(85)) AS json_document
 FROM
@@ -112,7 +112,7 @@ FROM
 
 DOCUMENT_ID          INSERTED_UTC_TS     DOCUMENT_TYPE_NAME             EXTERNAL_REF                   JSON_DOCUMENT                                                                        
 -------------------- ------------------- ------------------------------ ------------------------------ -------------------------------------------------------------------------------------
-                   2 2026-11-29-18.47.07 Organisation                   2025v1_CleanFresh              {"name" : "Clean & Fresh Grocers", "sector" : "Supermarket", "account_num" : 8213}   
+                   2 2026-12-11-11.13.46 Organisation                   2025v1_CleanFresh              {"name" : "Clean & Fresh Grocers", "sector" : "Supermarket", "account_num" : 8213}   
 
   1 record(s) selected.
 
@@ -120,7 +120,7 @@ DOCUMENT_ID          INSERTED_UTC_TS     DOCUMENT_TYPE_NAME             EXTERNAL
 SELECT
   document_id,
   inserted_utc_ts,
-  document_type_name,
+  info.document_type_name(document_type_id) AS document_type_name,
   external_ref,
   cast(json_document AS VARCHAR(85)) AS json_document
 FROM
@@ -154,7 +154,7 @@ CALL jdoc.add_document(NULL, 1, '2025v1_CleanFresh', null, '{"name" : "Clean & F
   Value of output parameters
   --------------------------
   Parameter Name  : P_DOCUMENT_ID
-  Parameter Value : 3
+  Parameter Value : 4
 
   Return Status = 0
 
@@ -181,29 +181,31 @@ CALL jdoc.add_document(NULL, 1, 'myBadJson', null, '{"name" : "Bad Boyz Inc", "s
   Value of output parameters
   --------------------------
   Parameter Name  : P_DOCUMENT_ID
-  Parameter Value : 4
+  Parameter Value : 5
 
   Return Status = 0
 ```
 
 As admin user:
 ```
--- Query the index table of documents:
+-- Display all documents of a specified document type:
 SELECT
-  document_id,
-  inserted_utc_ts,
-  document_type_name,
-  external_ref,
-  is_valid_json,
-  CAST(json_document AS VARCHAR(85)) AS json_document
+  d.document_id,
+  d.inserted_utc_ts,
+  info.document_type_name(d.document_type_id) AS document_type_name,
+  d.external_ref,
+  d.is_valid_json,
+  CAST(d.json_document AS VARCHAR(85)) AS json_document
 FROM
-  TABLE(jdoc.get_all_documents(1));
+  TABLE(jdoc.get_documents(info.document_type_id('Organisation'))) AS s
+    CROSS JOIN
+  TABLE(jdoc.get_document(s.document_id)) AS d;
 
 DOCUMENT_ID          INSERTED_UTC_TS     DOCUMENT_TYPE_NAME             EXTERNAL_REF                   IS_VALID_JSON JSON_DOCUMENT                                                                        
 -------------------- ------------------- ------------------------------ ------------------------------ ------------- -------------------------------------------------------------------------------------
-                   2 2026-11-29-18.47.07 Organisation                   2025v1_CleanFresh                          1 {"name" : "Clean & Fresh Grocers", "sector" : "Supermarket", "account_num" : 8213}   
-                   3 2026-11-29-18.48.27 Organisation                   2025v1_CleanFresh                          1 {"name" : "Clean & Fresh", "sector" : "Supermarket", "account_num" : 8213}           
-                   4 2026-11-29-18.48.41 Organisation                   myBadJson                                  0 {"name" : "Bad Boyz Inc", "sector" : bogus}                                          
+                   2 2026-12-11-11.13.46 Organisation                   2025v1_CleanFresh                          1 {"name" : "Clean & Fresh Grocers", "sector" : "Supermarket", "account_num" : 8213}   
+                   4 2026-12-11-11.14.49 Organisation                   2025v1_CleanFresh                          1 {"name" : "Clean & Fresh", "sector" : "Supermarket", "account_num" : 8213}           
+                   5 2026-12-11-11.15.02 Organisation                   myBadJson                                  0 {"name" : "Bad Boyz Inc", "sector" : bogus}                                          
 
   3 record(s) selected.
 ```
@@ -212,22 +214,25 @@ DOCUMENT_ID          INSERTED_UTC_TS     DOCUMENT_TYPE_NAME             EXTERNAL
 
 ```
 SELECT
-  log_id, log_utc_ts, CAST(user_name AS VARCHAR(20)) AS user_name, action, document_id, document_type_id, tag_id, index_id
+  log_id, log_utc_ts, CAST(user_name AS VARCHAR(20)) AS user_name, action, external_ref_id, document_id, document_type_id, tag_id, index_id
 FROM
   audit_log
 ORDER BY
   log_id;
 
-LOG_ID               LOG_UTC_TS          USER_NAME            ACTION                         DOCUMENT_ID          DOCUMENT_TYPE_ID TAG_ID INDEX_ID
--------------------- ------------------- -------------------- ------------------------------ -------------------- ---------------- ------ --------
-                   1 2026-11-29-18.46.58 JEREMY               ADD_DOCUMENT_TYPE                                 -                1      -        -
-                   2 2026-11-29-18.47.02 JEREMY               ADD_DOCUMENT                                      1                1      -        -
-                   3 2026-11-29-18.47.07 JEREMY               ADD_DOCUMENT                                      2                1      -        -
-                   4 2026-11-29-18.47.41 JEREMY               REMOVE_DOCUMENT                                   1                1      -        -
-                   5 2026-11-29-18.48.23 JEREMY               ALLOW_DUPLICATE_REF                               -                1      -        -
-                   6 2026-11-29-18.48.27 JEREMY               ADD_DOCUMENT                                      3                1      -        -
-                   7 2026-11-29-18.48.37 JEREMY               ALLOW_INVALID_JSON                                -                -      -        -
-                   8 2026-11-29-18.48.41 JEREMY               ADD_DOCUMENT                                      4                1      -        -
+LOG_ID               LOG_UTC_TS          USER_NAME            ACTION                         EXTERNAL_REF_ID      DOCUMENT_ID          DOCUMENT_TYPE_ID TAG_ID INDEX_ID
+-------------------- ------------------- -------------------- ------------------------------ -------------------- -------------------- ---------------- ------ --------
+                   1 2026-12-11-11.13.37 JEREMY               ADD_DOCUMENT_TYPE                                 -                    -                1      -        -
+                   2 2026-12-11-11.13.43 JEREMY               ADD_EXTERNAL_REF                                  1                    1                1      -        -
+                   3 2026-12-11-11.13.43 JEREMY               ADD_DOCUMENT                                      -                    1                1      -        -
+                   4 2026-12-11-11.13.46 JEREMY               ADD_EXTERNAL_REF                                  2                    2                1      -        -
+                   5 2026-12-11-11.13.46 JEREMY               ADD_DOCUMENT                                      -                    2                1      -        -
+                   6 2026-12-11-11.14.08 JEREMY               REMOVE_DOCUMENT                                   -                    1                1      -        -
+                   7 2026-12-11-11.14.44 JEREMY               ALLOW_DUPLICATE_REF                               -                    -                1      -        -
+                   8 2026-12-11-11.14.49 JEREMY               ADD_DOCUMENT                                      -                    4                1      -        -
+                   9 2026-12-11-11.14.57 JEREMY               ALLOW_INVALID_JSON                                -                    -                -      -        -
+                  10 2026-12-11-11.15.02 JEREMY               ADD_EXTERNAL_REF                                  5                    5                1      -        -
+                  11 2026-12-11-11.15.02 JEREMY               ADD_DOCUMENT                                      -                    5                1      -        -
 
-  8 record(s) selected.
+  11 record(s) selected.
 ```

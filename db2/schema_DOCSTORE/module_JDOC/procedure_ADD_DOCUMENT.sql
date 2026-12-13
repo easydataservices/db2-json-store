@@ -30,14 +30,6 @@ BEGIN
     END IF;
   END IF;
 
-  -- Look up supplied external reference if it exists, or reject duplicate if disallowed
-  IF p_external_ref IS NOT NULL THEN
-    SET v_external_ref_id = get_external_ref_id(p_document_type_id, p_external_ref);
-    IF v_external_ref_id IS NOT NULL AND is_duplicate_external_ref_blocked(p_document_type_id) THEN
-      SIGNAL SQLSTATE 'DS301' SET MESSAGE_TEXT = 'Disallowed duplicate EXTERNAL_REF';
-    END IF;
-  END IF;
-
   -- Set document identifier (if unset)
   IF p_document_id IS NULL THEN
     SET p_document_id = NEXT VALUE FOR document_id;
@@ -51,12 +43,9 @@ BEGIN
     -- Set UTC time
     SET v_utc_ts = CURRENT_TIMESTAMP - CURRENT_TIMEZONE;
 
-    -- Insert external reference (if new, using document identifier for external reference identifier)
-    IF p_external_ref IS NOT NULL AND v_external_ref_id IS NULL THEN
-      SET v_external_ref_id = p_document_id;
-      INSERT INTO external_reference(external_ref_id, document_type_id, external_ref, inserted_utc_ts)
-      VALUES
-        (p_document_id, p_document_type_id, p_external_ref, v_utc_ts);
+    -- Retrieve or add external reference
+    IF p_external_ref IS NOT NULL THEN
+      CALL get_external_ref(p_document_id, p_document_type_id, p_external_ref, v_external_ref_id);
     END IF;
 
     -- Insert the index row
@@ -78,7 +67,7 @@ BEGIN
   
     -- Add audit entry
     CALL private.log_action('ADD_DOCUMENT', NULL, p_document_id, p_document_type_id, NULL, NULL);
-    
+
     -- Set document tags
     IF p_tags_json_array IS NOT NULL THEN
       CALL jdoc.set_document_tags(p_document_id, p_tags_json_array);

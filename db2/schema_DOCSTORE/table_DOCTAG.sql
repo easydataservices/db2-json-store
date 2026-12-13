@@ -33,4 +33,4 @@ ADD CONSTRAINT doctag_c2 CHECK (deleted_utc_ts >= inserted_utc_ts);
 
 CREATE UNIQUE INDEX doctag_ix1 ON doctag(document_id, document_type_id, tag_id, deleted_utc_ts);
 
-CREATE INDEX doctag_ix2 ON doctag(document_type_id, tag_id);
+CREATE INDEX doctag_ix2 ON doctag(document_type_id, tag_id, deleted_utc_ts);

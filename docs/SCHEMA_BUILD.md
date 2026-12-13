@@ -69,13 +69,12 @@ db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_REMOVE_INDEX_ENTRY.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_LOG_ACTION.sql
 
 db2 -tf ./schema_DOCSTORE/module_JDOC.sql
-db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_IS_DUPLICATE_EXTERNAL_REF_BLOCKED.sql
-db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_EXTERNAL_REF_ID.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_TAGS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_IS_DUPLICATE_EXTERNAL_REF_BLOCKED.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_GET_EXTERNAL_REF.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT.sql
-db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_ALL_DOCUMENTS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_TAG.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_TAG_DOMAIN_VALUE.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_TAG.sql
@@ -83,6 +82,8 @@ db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_TAG_DOMAIN_VALUE.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_SET_DOCUMENT_TAGS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_UNSET_DOCUMENT_TAGS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT_TAGS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENTS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENTS_WITH_TAG.sql
 
 db2 -tf ./schema_DOCSTORE/module_ADMIN.sql
 db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_ADD_DOCUMENT_TYPE.sql
@@ -92,6 +93,8 @@ db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_SET_DUPLICATE_EXTERNAL_REF_
 db2 -tf ./schema_DOCSTORE/module_INFO.sql
 db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_DOCUMENT_TYPE_ID.sql
 db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_DOCUMENT_TYPE_NAME.sql
+db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_DOCUMENT_TAG_ID.sql
+db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_DOCUMENT_TAG_NAME.sql
 db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_GET_INDEXES.sql
 ```
 
