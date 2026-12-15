@@ -27,6 +27,7 @@ db2 -tf ./schema_DOCSTORE/table_STOCON.sql
 db2 -tf ./schema_DOCSTORE/table_EXTREF.sql
 db2 -tf ./schema_DOCSTORE/table_DOCTYP.sql
 db2 -tf ./schema_DOCSTORE/table_DOCIND.sql
+db2 -tf ./schema_DOCSTORE/table_DOEXRE.sql
 db2 -tf ./schema_DOCSTORE/table_DOJSON.sql
 db2 -tf ./schema_DOCSTORE/table_JINDEX.sql
 db2 -tf ./schema_DOCSTORE/table_JBIGIV.sql
@@ -71,7 +72,7 @@ db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_LOG_ACTION.sql
 db2 -tf ./schema_DOCSTORE/module_JDOC.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_TAGS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_IS_DUPLICATE_EXTERNAL_REF_BLOCKED.sql
-db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_GET_EXTERNAL_REF.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_EXTERNAL_REF.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT.sql
@@ -171,6 +172,7 @@ ALTER TABLE stocon DROP RESTRICT ON DROP;
 ALTER TABLE extref DROP RESTRICT ON DROP;
 ALTER TABLE doctyp DROP RESTRICT ON DROP;
 ALTER TABLE docind DROP RESTRICT ON DROP;
+ALTER TABLE doexre DROP RESTRICT ON DROP;
 ALTER TABLE dojson DROP RESTRICT ON DROP;
 ALTER TABLE jindex DROP RESTRICT ON DROP;
 ALTER TABLE jbigiv DROP RESTRICT ON DROP;
@@ -188,6 +190,7 @@ DROP TABLE stocon;
 DROP TABLE extref;
 DROP TABLE doctyp;
 DROP TABLE docind;
+DROP TABLE doexre;
 DROP TABLE dojson;
 DROP TABLE jindex;
 DROP TABLE jbigiv;
