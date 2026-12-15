@@ -33,6 +33,6 @@ BEGIN
       (p_document_type_id, p_tag_id, p_domain_value, v_utc_ts);
   
     -- Add audit entry
-    CALL private.log_action('ADD_TAG_DOMAIN_VALUE', NULL, NULL, p_document_type_id, p_tag_id, NULL);
+    CALL private.log_action('ADD_TAG_DOMAIN_VALUE', p_document_type_id, NULL, NULL, p_tag_id, NULL);
   END;
 END@

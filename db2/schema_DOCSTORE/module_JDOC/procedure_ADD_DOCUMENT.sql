@@ -1,8 +1,8 @@
 ALTER MODULE jdoc
 ADD PROCEDURE add_document
 (
-  INOUT p_document_id BIGINT,
   p_document_type_id SMALLINT,
+  INOUT p_document_id BIGINT,
   p_external_ref VARCHAR(60),
   p_tags_json_array VARCHAR(2000),
   p_json_document CLOB(2M)
@@ -12,7 +12,6 @@ BEGIN
   DECLARE v_check BOOLEAN;
   DECLARE v_is_valid_json BOOLEAN;
   DECLARE v_partition_num SMALLINT;
-  DECLARE v_external_ref_id BIGINT;
 
   -- Check user is authorised to add document
   SET v_check = private.is_adder(p_document_type_id);
@@ -43,34 +42,34 @@ BEGIN
     -- Set UTC time
     SET v_utc_ts = CURRENT_TIMESTAMP - CURRENT_TIMEZONE;
 
-    -- Retrieve or add external reference
-    IF p_external_ref IS NOT NULL THEN
-      CALL get_external_ref(p_document_id, p_document_type_id, p_external_ref, v_external_ref_id);
-    END IF;
-
     -- Insert the index row
-    INSERT INTO document_index(document_id, partition_num, document_type_id, inserted_utc_ts, is_valid_json, external_ref_id)
+    INSERT INTO document_index(document_type_id, document_id, partition_num, inserted_utc_ts, is_valid_json)
     VALUES
-      (p_document_id, v_partition_num, p_document_type_id, v_utc_ts, v_is_valid_json, v_external_ref_id);
+      (p_document_type_id, p_document_id, v_partition_num, v_utc_ts, v_is_valid_json);
 
     -- Insert JSON row
-    INSERT INTO document_json(document_id, partition_num, json_document)
+    INSERT INTO document_json(document_type_id, document_id, partition_num, json_document)
     VALUES
-      (p_document_id, v_partition_num, p_json_document);
+      (p_document_type_id, p_document_id, v_partition_num, p_json_document);
+
+    -- Add any external reference
+    IF p_external_ref IS NOT NULL THEN
+      CALL add_external_ref(p_document_type_id, p_document_id, p_external_ref);
+    END IF;
 
     -- Build all indexes
     FOR r AS
       SELECT index_id FROM json_index WHERE document_type_id = p_document_type_id AND NOT is_delete_pending WITH CS
     DO
-      CALL private.add_index_entry(p_document_id, r.index_id, p_json_document);
+      CALL private.add_index_entry(p_document_type_id, p_document_id, r.index_id, p_json_document);
     END FOR;
   
     -- Add audit entry
-    CALL private.log_action('ADD_DOCUMENT', NULL, p_document_id, p_document_type_id, NULL, NULL);
+    CALL private.log_action('ADD_DOCUMENT', p_document_type_id, NULL, p_document_id, NULL, NULL);
 
     -- Set document tags
     IF p_tags_json_array IS NOT NULL THEN
-      CALL jdoc.set_document_tags(p_document_id, p_tags_json_array);
+      CALL jdoc.set_document_tags(p_document_type_id, p_document_id, p_tags_json_array);
     END IF;
   END;
 END@

@@ -1,21 +1,30 @@
 ALTER MODULE private
 ADD PROCEDURE add_index_bigint_entry
 (
-  p_document_id BIGINT, p_index_id SMALLINT, p_json_path VARCHAR(1000), p_json_document CLOB(2M)
+  p_document_type_id SMALLINT, p_document_id BIGINT, p_index_id SMALLINT, p_json_path VARCHAR(1000), p_json_document CLOB(2M)
 )
 BEGIN
   DECLARE v_value BIGINT;
 
   -- Shortcut exit if index entry already exists
-  IF EXISTS (SELECT * FROM json_bigint_index_value WHERE index_id = p_index_id AND document_id = p_document_id WITH RR) THEN
+  IF EXISTS
+  (
+    SELECT
+      *
+    FROM
+      json_bigint_index_value
+    WHERE
+      index_id = p_index_id AND document_type_id = p_document_type_id AND document_id = p_document_id
+    WITH RR
+  ) THEN
     RETURN;
   END IF;
 
   -- Add entry from JSON value (if found)
   SET v_value = JSON_VALUE(p_json_document, p_json_path RETURNING BIGINT);
   IF v_value IS NOT NULL THEN
-    INSERT INTO json_bigint_index_value(index_id, document_id, value)
+    INSERT INTO json_bigint_index_value(index_id, document_type_id, document_id, value)
     VALUES
-      (p_index_id, p_document_id, v_value);
+      (p_index_id, p_document_type_id, p_document_id, v_value);
   END IF;
 END@

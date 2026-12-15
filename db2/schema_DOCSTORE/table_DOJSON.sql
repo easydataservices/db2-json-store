@@ -2,6 +2,7 @@
 
 CREATE TABLE dojson
 (
+  document_type_id SMALLINT NOT NULL,
   document_id BIGINT NOT NULL,
   partition_num SMALLINT NOT NULL,
   json_document CLOB(2M) INLINE LENGTH 32000 NOT NULL
@@ -23,6 +24,6 @@ CREATE TABLE dojson
 
 CREATE ALIAS document_json FOR TABLE dojson;
 
-CREATE UNIQUE INDEX dojson_pk ON dojson(document_id, partition_num) PARTITIONED;
+CREATE UNIQUE INDEX dojson_pk ON dojson(document_type_id, document_id, partition_num) PARTITIONED;
 
-ALTER TABLE dojson ADD CONSTRAINT dojson_pk PRIMARY KEY (document_id, partition_num);
+ALTER TABLE dojson ADD CONSTRAINT dojson_pk PRIMARY KEY (document_type_id, document_id, partition_num);

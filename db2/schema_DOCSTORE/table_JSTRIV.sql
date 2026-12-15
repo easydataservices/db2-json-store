@@ -3,6 +3,7 @@
 CREATE TABLE jstriv
 (
   index_id SMALLINT NOT NULL,
+  document_type_id SMALLINT NOT NULL,
   document_id BIGINT NOT NULL,
   value VARCHAR(1000) NOT NULL
 )
@@ -14,9 +15,9 @@ CREATE TABLE jstriv
 CREATE ALIAS json_string_index_value FOR TABLE jstriv;
 
 ALTER TABLE jstriv
-ADD CONSTRAINT jstriv_pk PRIMARY KEY (index_id, document_id);
+ADD CONSTRAINT jstriv_pk PRIMARY KEY (index_id, document_type_id, document_id);
 
 ALTER TABLE jstriv
 ADD CONSTRAINT jstriv_jindex_fk1 FOREIGN KEY (index_id) REFERENCES jindex;
 
-CREATE INDEX jstriv_ix1 ON jstriv(index_id, value, document_id);
+CREATE UNIQUE INDEX jstriv_ix1 ON jstriv(index_id, value, document_type_id, document_id);

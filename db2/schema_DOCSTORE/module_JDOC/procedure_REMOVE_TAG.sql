@@ -28,9 +28,9 @@ BEGIN
     
     -- Add audit entry
     IF v_tag_type = 'DOCUMENT' THEN
-      CALL private.log_action('REMOVE_DOCUMENT_TAG', NULL, NULL, p_document_type_id, p_tag_id, NULL);
+      CALL private.log_action('REMOVE_DOCUMENT_TAG', p_document_type_id, NULL, NULL, p_tag_id, NULL);
     ELSE
-      CALL private.log_action('REMOVE_EXTERNAL_REF_TAG', NULL, NULL, p_document_type_id, p_tag_id, NULL);
+      CALL private.log_action('REMOVE_EXTERNAL_REF_TAG', p_document_type_id, NULL, NULL, p_tag_id, NULL);
     END IF;
   END;
 END@

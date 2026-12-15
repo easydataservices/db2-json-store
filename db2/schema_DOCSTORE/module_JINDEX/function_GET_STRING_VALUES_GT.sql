@@ -2,6 +2,7 @@ ALTER MODULE jindex
 ADD FUNCTION get_string_values_gt(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   )
@@ -24,19 +25,22 @@ BEGIN
   IF v_index_id IS NULL THEN
     FOR r AS
       SELECT
-        document_id, value
+        document_type_id, document_id, value
       FROM
         TABLE(get_unindexed_string_values(p_document_type_id, p_json_path))
       WHERE
         value > p_value
     DO
-      PIPE(r.document_id, r.value);
+      PIPE(r.document_type_id, r.document_id, r.value);
     END FOR;
   ELSE
     FOR r AS
-      SELECT document_id, value FROM TABLE(get_indexed_string_values_gt(v_index_id, p_value))
+      SELECT
+        document_type_id, document_id, value
+      FROM
+        TABLE(get_indexed_string_values_gt(v_index_id, p_value))
     DO
-      PIPE(r.document_id, r.value);
+      PIPE(r.document_type_id, r.document_id, r.value);
     END FOR;
   END IF;
 

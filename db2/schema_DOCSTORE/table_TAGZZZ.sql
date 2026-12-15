@@ -30,7 +30,7 @@ ALTER TABLE tagzzz
 ADD CONSTRAINT tagzzz_c2 CHECK (tag != '');
 
 ALTER TABLE tagzzz
-ADD CONSTRAINT tagzzz_c3 CHECK (tag_type IN ('DOCUMENT', 'EXTERNAL_REFERENCE'));
+ADD CONSTRAINT tagzzz_c3 CHECK (tag_type IN ('DOCUMENT', 'EXTERNAL_REF'));
 
 ALTER TABLE tagzzz
 ADD CONSTRAINT tagzzz_c4 CHECK (NOT is_domain_checked OR is_value_required);
