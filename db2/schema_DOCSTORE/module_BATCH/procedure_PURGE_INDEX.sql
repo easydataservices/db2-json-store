@@ -39,6 +39,7 @@ BEGIN
   PURGE:
   FOR r AS c1 CURSOR WITH HOLD FOR
     SELECT
+      t.document_type_id,
       t.document_id,
       CASE WHEN COALESCE(b.index_id, d.index_id, s.index_id) IS NULL THEN FALSE ELSE TRUE END AS is_indexed
     FROM
@@ -46,18 +47,21 @@ BEGIN
         LEFT OUTER JOIN
       json_bigint_index_value AS b
         ON
+          b.document_type_id = t.document_type_id AND
           b.document_id = t.document_id AND
           b.index_id = v_index_id AND
           v_value_data_type = 'BIGINT'
         LEFT OUTER JOIN
       json_double_index_value AS d
         ON
+          d.document_type_id = t.document_type_id AND
           d.document_id = t.document_id AND
           d.index_id = v_index_id AND
           v_value_data_type = 'DOUBLE'
         LEFT OUTER JOIN
       json_string_index_value AS s
         ON
+          s.document_type_id = t.document_type_id AND
           s.document_id = t.document_id AND
           s.index_id = v_index_id AND
           v_value_data_type = 'VARCHAR'          
@@ -74,9 +78,18 @@ BEGIN
   DO
     -- Remove the index entry
     CASE v_value_data_type
-      WHEN 'BIGINT' THEN DELETE FROM json_bigint_index_value WHERE index_id = v_index_id AND document_id = r.document_id;
-      WHEN 'DOUBLE' THEN DELETE FROM json_double_index_value WHERE index_id = v_index_id AND document_id = r.document_id;
-      WHEN 'VARCHAR' THEN DELETE FROM json_string_index_value WHERE index_id = v_index_id AND document_id = r.document_id;
+      WHEN 'BIGINT' THEN
+        DELETE FROM json_bigint_index_value
+        WHERE
+          index_id = v_index_id AND document_type_id = r.document_type_id AND document_id = r.document_id;
+      WHEN 'DOUBLE' THEN
+        DELETE FROM json_double_index_value
+        WHERE
+          index_id = v_index_id AND document_type_id = r.document_type_id AND document_id = r.document_id;
+      WHEN 'VARCHAR' THEN
+        DELETE FROM json_string_index_value
+        WHERE
+          index_id = v_index_id AND document_type_id = r.document_type_id AND document_id = r.document_id;
     END CASE;
     SET v_history.row_count = v_history.row_count + 1;
 

@@ -5,6 +5,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_bigint_values(p_document_type_id SMALLINT, p_json_path VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value BIGINT
   );
@@ -14,6 +15,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_bigint_values_eq(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value BIGINT)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value BIGINT
   );
@@ -23,6 +25,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_bigint_values_gt(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value BIGINT)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value BIGINT
   );
@@ -32,6 +35,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_bigint_values_lt(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value BIGINT)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value BIGINT
   );
@@ -41,6 +45,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_bigint_values_ge(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value BIGINT)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value BIGINT
   );
@@ -50,6 +55,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_bigint_values_le(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value BIGINT)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value BIGINT
   );
@@ -62,6 +68,7 @@ PUBLISH FUNCTION get_bigint_values_between
 )
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value BIGINT
   );
@@ -71,6 +78,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_double_values(p_document_type_id SMALLINT, p_json_path VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value DOUBLE
   );
@@ -80,6 +88,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_double_values_eq(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value DOUBLE)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value DOUBLE
   );
@@ -89,6 +98,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_double_values_gt(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value DOUBLE)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value DOUBLE
   );
@@ -98,6 +108,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_double_values_lt(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value DOUBLE)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value DOUBLE
   );
@@ -107,6 +118,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_double_values_ge(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value DOUBLE)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value DOUBLE
   );
@@ -116,6 +128,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_double_values_le(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value DOUBLE)
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value DOUBLE
   );
@@ -128,6 +141,7 @@ PUBLISH FUNCTION get_double_values_between
 )
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value DOUBLE
   );
@@ -137,6 +151,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_string_values(p_document_type_id SMALLINT, p_json_path VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   );
@@ -146,6 +161,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_string_values_eq(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   );
@@ -155,6 +171,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_string_values_gt(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   );
@@ -164,6 +181,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_string_values_lt(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   );
@@ -173,6 +191,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_string_values_ge(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   );
@@ -182,6 +201,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_string_values_le(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   );
@@ -194,6 +214,7 @@ PUBLISH FUNCTION get_string_values_between
 )
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   );
@@ -203,6 +224,7 @@ ALTER MODULE jindex
 PUBLISH FUNCTION get_string_values_like(p_document_type_id SMALLINT, p_json_path VARCHAR(1000), p_value VARCHAR(1000))
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value VARCHAR(1000)
   );

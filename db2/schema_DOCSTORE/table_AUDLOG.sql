@@ -6,9 +6,9 @@ CREATE TABLE audlog
   log_utc_ts TIMESTAMP(0) NOT NULL,
   user_name VARCHAR(128) NOT NULL,
   action VARCHAR(30) NOT NULL,
+  document_type_id SMALLINT,
   external_ref_id BIGINT,
   document_id BIGINT,
-  document_type_id SMALLINT,
   tag_id SMALLINT,
   index_id SMALLINT
 )

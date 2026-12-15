@@ -1,19 +1,11 @@
 ALTER MODULE jdoc
-ADD PROCEDURE unset_document_tags(p_document_id BIGINT, p_tags_json_array VARCHAR(2000))
+ADD PROCEDURE unset_document_tags(p_document_type_id SMALLINT, p_document_id BIGINT, p_tags_json_array VARCHAR(2000))
 BEGIN
   DECLARE v_utc_ts TIMESTAMP(0);
-  DECLARE v_document_type_id SMALLINT;
   DECLARE v_check BOOLEAN;
 
-  -- Look up document type
-  SET v_document_type_id =
-    (SELECT document_type_id FROM document_index WHERE document_id = p_document_id AND deleted_utc_ts IS NULL WITH CS);
-  IF v_document_type_id IS NULL THEN
-    SIGNAL SQLSTATE 'DS104' SET MESSAGE_TEXT = 'Document not found';
-  END IF;
-
   -- Check user is authorised to set tags
-  SET v_check = private.is_tag_setter(v_document_type_id);
+  SET v_check = private.is_tag_setter(p_document_type_id);
 
   -- Validate tags JSON array
   IF p_tags_json_array IS NOT NULL THEN
@@ -39,14 +31,14 @@ BEGIN
             LEFT OUTER JOIN
           tag AS t
             ON
-              t.document_type_id = v_document_type_id AND
+              t.document_type_id = p_document_type_id AND
               t.tag = p.tag AND
               t.tag_type = 'DOCUMENT'
             LEFT OUTER JOIN
           document_tag AS c
             ON
+              c.document_type_id = p_document_type_id AND
               c.document_id = p_document_id AND
-              c.document_type_id = v_document_type_id AND
               c.tag_id = t.tag_id AND
               c.deleted_utc_ts IS NULL
       DO
@@ -64,14 +56,14 @@ BEGIN
           SET
             deleted_utc_ts = v_utc_ts - 1 SECOND
           WHERE
+            document_type_id = p_document_type_id AND
             document_id = p_document_id AND
-            document_type_id = v_document_type_id AND
             tag_id = r.tag_id AND
             deleted_utc_ts IS NULL;
         END IF;
   
         -- Add audit entry
-        CALL private.log_action('UNSET_TAG', NULL, p_document_id, v_document_type_id, r.tag_id, NULL);
+        CALL private.log_action('UNSET_TAG', p_document_type_id, NULL, p_document_id, r.tag_id, NULL);
       END FOR;
     END IF;
   END;

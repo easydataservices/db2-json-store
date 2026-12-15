@@ -40,7 +40,7 @@ BEGIN
   build:
   FOR r AS c1 CURSOR WITH HOLD FOR
     SELECT
-      document_id, json_document
+      document_type_id, document_id, json_document
     FROM
       json_document
     WHERE
@@ -50,7 +50,7 @@ BEGIN
     WITH CS WAIT FOR OUTCOME
   DO
     -- Add the index entry (if found)
-    CALL private.add_index_entry(r.document_id, v_index_id, r.json_document);
+    CALL private.add_index_entry(r.document_type_id, r.document_id, v_index_id, r.json_document);
     SET v_history.row_count = v_history.row_count + 1;
 
     -- If the commit limit is reached then update metadata and commit

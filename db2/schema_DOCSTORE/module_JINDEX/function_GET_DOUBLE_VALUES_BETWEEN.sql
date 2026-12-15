@@ -5,6 +5,7 @@ ADD FUNCTION get_double_values_between
 )
   RETURNS TABLE
   (
+    document_type_id SMALLINT,
     document_id BIGINT,
     value DOUBLE
   )
@@ -27,19 +28,22 @@ BEGIN
   IF v_index_id IS NULL THEN
     FOR r AS
       SELECT
-        document_id, value
+        document_type_id, document_id, value
       FROM
         TABLE(get_unindexed_double_values(p_document_type_id, p_json_path))
       WHERE
         value BETWEEN p_min_value AND p_max_value
     DO
-      PIPE(r.document_id, r.value);
+      PIPE(r.document_type_id, r.document_id, r.value);
     END FOR;
   ELSE
     FOR r AS
-      SELECT document_id, value FROM TABLE(get_indexed_double_values_between(v_index_id, p_min_value, p_max_value))
+      SELECT
+        document_type_id, document_id, value
+      FROM
+        TABLE(get_indexed_double_values_between(v_index_id, p_min_value, p_max_value))
     DO
-      PIPE(r.document_id, r.value);
+      PIPE(r.document_type_id, r.document_id, r.value);
     END FOR;
   END IF;
 

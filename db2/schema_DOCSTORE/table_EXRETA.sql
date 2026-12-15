@@ -1,9 +1,9 @@
--- Table EXTERNAL_REFERENCE_TAG
+-- Table external_ref_TAG
 
 CREATE TABLE exreta
 (
-  external_ref_id BIGINT NOT NULL,
   document_type_id SMALLINT NOT NULL,
+  external_ref_id BIGINT NOT NULL,
   tag_id SMALLINT NOT NULL,
   inserted_utc_ts TIMESTAMP(0) NOT NULL,
   value VARCHAR(60),
@@ -14,13 +14,13 @@ CREATE TABLE exreta
   COMPRESS YES
   WITH RESTRICT ON DROP;
 
-CREATE ALIAS external_reference_tag FOR TABLE exreta;
+CREATE ALIAS external_ref_tag FOR TABLE exreta;
 
 ALTER TABLE exreta
-ADD CONSTRAINT exreta_pk PRIMARY KEY (external_ref_id, document_type_id, tag_id, inserted_utc_ts);
+ADD CONSTRAINT exreta_pk PRIMARY KEY (document_type_id, external_ref_id, tag_id, inserted_utc_ts);
 
 ALTER TABLE exreta
-ADD CONSTRAINT exreta_extref_fk1 FOREIGN KEY (external_ref_id) REFERENCES extref;
+ADD CONSTRAINT exreta_extref_fk1 FOREIGN KEY (document_type_id, external_ref_id) REFERENCES extref;
 
 ALTER TABLE exreta
 ADD CONSTRAINT exreta_tagzzz_fk1 FOREIGN KEY (document_type_id, tag_id) REFERENCES tagzzz;
