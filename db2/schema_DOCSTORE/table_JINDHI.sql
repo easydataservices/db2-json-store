@@ -7,6 +7,7 @@ CREATE TABLE jindhi
   operation_type VARCHAR(20) NOT NULL,
   commit_count INTEGER NOT NULL DEFAULT 0,
   row_count BIGINT NOT NULL DEFAULT 0,
+  last_processed_id BIGINT NOT NULL DEFAULT 0,
   last_commit_utc_ts TIMESTAMP(0) NOT NULL,
   is_complete BOOLEAN NOT NULL DEFAULT FALSE
 )

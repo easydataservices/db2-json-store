@@ -11,7 +11,7 @@ ADD TYPE control_row AS ROW
 );
 
 ALTER MODULE batch
-ADD TYPE history_row AS ROW(row_count BIGINT, is_complete BOOLEAN);
+ADD TYPE history_row AS ROW(row_count BIGINT, last_processed_id BIGINT, is_complete BOOLEAN);
 
 -- Build an index
 ALTER MODULE batch

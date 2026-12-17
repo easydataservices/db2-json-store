@@ -40,27 +40,24 @@ BEGIN
   MERGE INTO json_index_history AS t
   USING
     (
-      SELECT
-        index_id, start_utc_ts, operation_type
-      FROM
-        json_index_history
-      WHERE
-        index_id = p_index_id AND start_utc_ts = p_start_utc_ts
-    ) AS s
+      VALUES
+        (p_index_id, p_start_utc_ts, p_operation_type)
+    ) AS s(index_id, start_utc_ts, operation_type)
   ON
     s.index_id = t.index_id AND s.start_utc_ts = t.start_utc_ts
   WHEN NOT MATCHED THEN
-    INSERT (index_id, start_utc_ts, operation_type)
+    INSERT (index_id, start_utc_ts, operation_type, last_processed_id, last_commit_utc_ts)
     VALUES
-      (p_index_id, p_start_utc_ts, p_operation_type)
-  WHEN MATCHED AND t.operation_type = p_operation_type THEN
+      (s.index_id, s.start_utc_ts, s.operation_type, p_history.last_processed_id, v_utc_ts)
+  WHEN MATCHED AND t.operation_type = s.operation_type THEN
     UPDATE
     SET
       commit_count = commit_count + 1,
       row_count = row_count + p_history.row_count,
+      last_processed_id = p_history.last_processed_id,
       last_commit_utc_ts = v_utc_ts,
       is_complete = p_history.is_complete
-  WHEN MATCHED AND t.operation_type != p_operation_type THEN
+  WHEN MATCHED AND t.operation_type != s.operation_type THEN
     SIGNAL SQLSTATE 'DS302' SET MESSAGE_TEXT = 'Concurrent BUILD and PURGE operation'
   WITH CS;
 END@

@@ -6,7 +6,6 @@ BEGIN
   DECLARE v_is_build_pending BOOLEAN;
   DECLARE v_control control_row;
   DECLARE v_history history_row;
-  DECLARE v_commit_count SMALLINT DEFAULT 0;
   DECLARE v_throttle_count SMALLINT DEFAULT 0;
 
   -- Set UTC time
@@ -34,6 +33,7 @@ BEGIN
 
   -- Initialise metadata
   SET (v_history.row_count, v_history.is_complete) = (0, FALSE);
+  SET v_history.last_processed_id = index_last_processed_id(v_index_id, 'BUILD');
   CALL update_metadata(v_index_id, v_utc_ts, 'BUILD', v_history, v_control);
 
   -- Insert document index values (if missing)
@@ -44,20 +44,24 @@ BEGIN
     FROM
       json_document
     WHERE
-      document_type_id = p_document_type_id AND is_valid_json
+      document_type_id = p_document_type_id AND
+      is_valid_json AND
+      document_id > v_history.last_processed_id AND
+      NOT v_control.is_stop_requested
     ORDER BY
       document_id
     WITH CS WAIT FOR OUTCOME
   DO
     -- Add the index entry (if found)
     CALL private.add_index_entry(r.document_type_id, r.document_id, v_index_id, r.json_document);
+    SET v_history.last_processed_id = r.document_id;
     SET v_history.row_count = v_history.row_count + 1;
 
     -- If the commit limit is reached then update metadata and commit
-    IF v_commit_count >= v_control.build_commit_limit THEN
+    IF v_history.row_count >= v_control.build_commit_limit THEN
       CALL update_metadata(v_index_id, v_utc_ts, 'BUILD', v_history, v_control);
       COMMIT;
-      SET v_commit_count = 0;
+      SET v_history.row_count = 0;
       SET v_throttle_count = MOD(v_throttle_count + 1, 32768);
     END IF;
   
