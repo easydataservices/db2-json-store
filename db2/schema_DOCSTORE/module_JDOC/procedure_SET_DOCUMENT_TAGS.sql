@@ -91,7 +91,7 @@ BEGIN
             (p_document_type_id, p_document_id, r.tag_id, v_utc_ts, r.value);
   
           -- Add audit entry
-          CALL private.log_action('SET_TAG', p_document_type_id, NULL, p_document_id, r.tag_id, NULL);
+          CALL private.log_action('SET_TAG', p_document_type_id, p_document_id, NULL, r.tag_id, NULL);
         END IF;
       END FOR;
     END IF;

@@ -14,7 +14,7 @@ BEGIN
     INSERT INTO external_ref(document_type_id, external_ref_id, external_ref, inserted_utc_ts)
     VALUES
       (p_document_type_id, p_document_id, p_external_ref, CURRENT_TIMESTAMP - CURRENT_TIMEZONE);
-    CALL private.log_action('ADD_EXTERNAL_REF', p_document_type_id, p_document_id, p_document_id, NULL, NULL);
+    CALL private.log_action('ADD_EXTERNAL_REF', p_document_type_id, NULL, p_document_id, NULL, NULL);
   END;
 
   -- Return error for duplicate external reference, if not allowed

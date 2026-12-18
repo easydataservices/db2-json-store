@@ -7,8 +7,8 @@ CREATE TABLE audlog
   user_name VARCHAR(128) NOT NULL,
   action VARCHAR(30) NOT NULL,
   document_type_id SMALLINT,
-  external_ref_id BIGINT,
   document_id BIGINT,
+  external_ref_id BIGINT,
   tag_id SMALLINT,
   index_id SMALLINT
 )
