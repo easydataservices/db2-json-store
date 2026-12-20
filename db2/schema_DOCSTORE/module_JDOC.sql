@@ -90,13 +90,15 @@ PUBLISH FUNCTION get_documents_with_tag(p_document_type_id SMALLINT, p_tag_id SM
   (
     document_type_id SMALLINT,
     document_id BIGINT,
-    tag_value VARCHAR(60)
+    p_tag_id SMALLINT,
+    tag_value VARCHAR(60),
+    tag_inserted_utc_ts TIMESTAMP(0)
   );
 
 -- Return flag indicating whether duplicate external references are blocked for the specified document type
 ALTER MODULE jdoc
-PUBLISH FUNCTION is_duplicate_external_ref_blocked(p_document_type_id) RETURNS BOOLEAN;
+PUBLISH FUNCTION is_duplicate_external_ref_blocked(p_document_type_id SMALLINT) RETURNS BOOLEAN;
 
 -- Return flag indicating whether invalid JSON documents are blocked for the specified document type
 ALTER MODULE jdoc
-PUBLISH FUNCTION is_invalid_json_blocked(p_document_type_id) RETURNS BOOLEAN;
+PUBLISH FUNCTION is_invalid_json_blocked(p_document_type_id SMALLINT) RETURNS BOOLEAN;

@@ -29,4 +29,4 @@ RETURN
     d.document_id = p_document_id AND
     d.deleted_utc_ts IS NULL AND
     private.is_viewer(d.document_type_id)
-@
+  WITH CS@
