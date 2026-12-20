@@ -20,7 +20,7 @@ db2 -tvf ./schema_DOCSTORE/tablespaces.sql
 
 ### Tables and views
 
-These commands all tables, views and sequences:
+These commands create all tables, views and sequences:
 ```
 db2 -tf ./schema_DOCSTORE/table_AUDLOG.sql
 db2 -tf ./schema_DOCSTORE/table_STOCON.sql
@@ -52,7 +52,6 @@ The following commands create core modules needed for saving and retrieval JSON 
 ```
 db2 -tf ./schema_DOCSTORE/module_PRIVATE.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_GET_PARTITION_NUM.sql
-db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_INVALID_JSON_BLOCKED.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_JSON_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_JSON_ARRAY.sql
 db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/function_IS_JSON_PATH.sql
@@ -72,6 +71,7 @@ db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_LOG_ACTION.sql
 db2 -tf ./schema_DOCSTORE/module_JDOC.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_TAGS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_IS_DUPLICATE_EXTERNAL_REF_BLOCKED.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_IS_INVALID_JSON_BLOCKED.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_EXTERNAL_REF.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_DOCUMENT.sql
@@ -104,6 +104,7 @@ db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_GET_INDEXES.sql
 Execute these commands to add JSON indexing support.
 ```
 db2 -tf ./schema_DOCSTORE/module_BATCH.sql
+db2 -td@ -f ./schema_DOCSTORE/module_BATCH/function_INDEX_LAST_PROCESSED_ID.sql
 db2 -td@ -f ./schema_DOCSTORE/module_BATCH/procedure_UPDATE_METADATA.sql
 db2 -td@ -f ./schema_DOCSTORE/module_BATCH/procedure_BUILD_INDEX.sql
 db2 -td@ -f ./schema_DOCSTORE/module_BATCH/procedure_PURGE_INDEX.sql

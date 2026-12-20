@@ -1,8 +1,8 @@
 CREATE OR REPLACE MODULE admin;
 
--- Allow or block invalid JSON
+-- Allow or block invalid JSON for specified document type
 ALTER MODULE admin
-PUBLISH PROCEDURE set_invalid_json_blocked(p_is_blocked BOOLEAN);
+PUBLISH PROCEDURE set_invalid_json_blocked(p_document_type_id SMALLINT, p_is_blocked BOOLEAN);
 
 -- Allow or block duplicate external references for specified document type
 ALTER MODULE admin

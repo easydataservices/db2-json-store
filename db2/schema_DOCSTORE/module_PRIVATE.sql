@@ -4,10 +4,6 @@ CREATE OR REPLACE MODULE private;
 ALTER MODULE private
 PUBLISH FUNCTION get_partition_num(p_document_id BIGINT) RETURNS SMALLINT;
 
--- Return flag indicating whether invalid JSON documents should be rejected
-ALTER MODULE private
-PUBLISH FUNCTION is_invalid_json_blocked() RETURNS BOOLEAN;
-
 -- Return flag indicate whether supplied text is a JSON document
 ALTER MODULE private
 PUBLISH FUNCTION is_json_document(p_json CLOB(2M)) RETURNS BOOLEAN;
@@ -29,9 +25,9 @@ ALTER MODULE private
 PUBLISH PROCEDURE log_action
 (
   p_action VARCHAR(30),
-  p_external_ref_id BIGINT,
-  p_document_id BIGINT,
   p_document_type_id SMALLINT,
+  p_document_id BIGINT,
+  p_external_ref_id BIGINT,
   p_tag_id SMALLINT,
   p_index_id SMALLINT
 );

@@ -3,8 +3,8 @@ ADD PROCEDURE log_action
 (
   p_action VARCHAR(30),
   p_document_type_id SMALLINT,
-  p_external_ref_id BIGINT,
   p_document_id BIGINT,
+  p_external_ref_id BIGINT,
   p_tag_id SMALLINT,
   p_index_id SMALLINT
 )

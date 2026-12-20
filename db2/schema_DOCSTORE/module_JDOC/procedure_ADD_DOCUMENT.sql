@@ -18,7 +18,7 @@ BEGIN
 
   -- Validate JSON document
   SET v_is_valid_json = private.is_json_document(p_json_document);
-  IF NOT v_is_valid_json AND private.is_invalid_json_blocked() THEN
+  IF NOT v_is_valid_json AND is_invalid_json_blocked(p_document_type_id) THEN
     SIGNAL SQLSTATE 'DS201' SET MESSAGE_TEXT = 'Invalid JSON document';
   END IF;
 
@@ -65,7 +65,7 @@ BEGIN
     END FOR;
   
     -- Add audit entry
-    CALL private.log_action('ADD_DOCUMENT', p_document_type_id, NULL, p_document_id, NULL, NULL);
+    CALL private.log_action('ADD_DOCUMENT', p_document_type_id, p_document_id, NULL, NULL, NULL);
 
     -- Set document tags
     IF p_tags_json_array IS NOT NULL THEN

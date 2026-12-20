@@ -63,7 +63,7 @@ BEGIN
         END IF;
   
         -- Add audit entry
-        CALL private.log_action('UNSET_TAG', p_document_type_id, NULL, p_document_id, r.tag_id, NULL);
+        CALL private.log_action('UNSET_TAG', p_document_type_id, p_document_id, NULL, r.tag_id, NULL);
       END FOR;
     END IF;
   END;
