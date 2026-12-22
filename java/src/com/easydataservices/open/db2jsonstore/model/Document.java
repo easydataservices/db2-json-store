@@ -14,7 +14,7 @@ public class Document {
 
   /**
    * Constructor for document assigned unique document identifier later by the store.
-   * @param documentTypeId Identifier specifying document type
+   * @param documentTypeId Identifier specifying document type.
    */
   public Document(short documentTypeId) {
     this.documentTypeId = documentTypeId;
@@ -22,17 +22,17 @@ public class Document {
 
   /**
    * Constructor for document assigned unique document identifier externally.
-   * @param documentId Document identifier
-   * @param documentTypeId Identifier specifying document type
+   * @param documentTypeId Identifier specifying document type.
+   * @param documentId Document identifier.
    */
-  public Document(long documentId, short documentTypeId) {
-    this.documentId = documentId;
+  public Document(short documentTypeId, long documentId) {
     this.documentTypeId = documentTypeId;
+    this.documentId = documentId;
   }
 
   /**
    * Set the unique document identifier.
-   * @param documentId Document identifier
+   * @param documentId Document identifier.
    */
   public void setDocumentId(long documentId) {
     this.documentId = documentId;
@@ -40,7 +40,7 @@ public class Document {
 
   /**
    * Set external reference.
-   * @param externalRef External reference
+   * @param externalRef External reference.
    */
   public void setExternalRef(String externalRef) {
     this.externalRef = externalRef;
@@ -48,7 +48,7 @@ public class Document {
 
   /**
    * Set JSON document.
-   * @param jsonDocument JSON document text
+   * @param jsonDocument JSON document text.
    */
   public void setJsonDocument(String jsonDocument) {
     this.jsonDocument = jsonDocument;
@@ -56,7 +56,7 @@ public class Document {
 
   /**
    * Set tags list.
-   * @param tags {@link Tags} list
+   * @param tags {@link Tags} list.
    */
   public void setTags(Tags tags) {
     this.tags = tags;
@@ -64,7 +64,7 @@ public class Document {
 
   /**
    * Get the unique document identifier.
-   * @return Document identifier
+   * @return Document identifier.
    */
   public Long getDocumentId() {
     return documentId;
@@ -72,7 +72,7 @@ public class Document {
 
   /**
    * Get document type identifier.
-   * @return Identifier specifying document type
+   * @return Identifier specifying document type.
    */
   public short getDocumentTypeId() {
     return documentTypeId;
@@ -80,7 +80,7 @@ public class Document {
 
   /**
    * Get external reference.
-   * @return External reference
+   * @return External reference.
    */
   public String getExternalRef() {
     return externalRef;
@@ -88,7 +88,7 @@ public class Document {
 
   /**
    * Get JSON document.
-   * @return JSON document text
+   * @return JSON document text.
    */
   public String getJsonDocument() {
     return jsonDocument;
@@ -96,7 +96,7 @@ public class Document {
 
   /**
    * Get tags list.
-   * @return {@link Tags} list
+   * @return {@link Tags} list.
    */
   public Tags getTags() {
     return tags;

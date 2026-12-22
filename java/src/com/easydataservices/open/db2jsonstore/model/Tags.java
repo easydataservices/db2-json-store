@@ -18,7 +18,7 @@ public class Tags {
 
   /**
    * Get all tags as a list.
-   * @return Document identifier
+   * @return Document identifier.
    */
   public List<Tag> getList() {
     return tagsList;
@@ -26,7 +26,7 @@ public class Tags {
 
   /**
    * Return all tags and values as a JSON array.
-   * @return JSON array
+   * @return JSON array.
    */
   public String toJson() throws IOException {
     String jsonString;
@@ -47,7 +47,7 @@ public class Tags {
 
     /**
      * Add a tag to the list.
-     * @param name Tag tag
+     * @param name Tag tag.
      */
     public Builder addTag(Tag tag) {
       tagsList.add(tag);
@@ -56,7 +56,7 @@ public class Tags {
 
     /**
      * Create a simple tag and add it to the list.
-     * @param name Tag name
+     * @param name Tag name.
      */
     public Builder addTag(String name) {
       tagsList.add(new Tag(name));
@@ -65,8 +65,8 @@ public class Tags {
 
     /**
      * Create a tag with a value and add it to the list.
-     * @param name Tag name
-     * @param value Tag value
+     * @param name Tag name.
+     * @param value Tag value.
      */
     public Builder addTag(String name, String value) {
       Tag tag = new Tag(name);

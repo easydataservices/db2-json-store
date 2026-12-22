@@ -26,8 +26,8 @@ The objective is a generic JSON document store designed with low maintenance in 
   * Optimised to avoid the need for table reorgs 
   * LOBs inlined when possible, and compressed for smaller storage footprint
   * Round-robin writes avoid partition size skew
-
-> Note: It is intended to add external reference tag support and a Java API in future releases.
+* Java API:
+  * This is rudimentary at present
 
 ## Schema build instructions
 
@@ -44,3 +44,7 @@ Support for indexing values held in the stored JSON documents. See [docs/INDEXIN
 ## Tagging demo with SQL API
 
 Initial support for document tags. See [docs/TAGS_DEMO.md](docs/TAGS_DEMO.md).
+
+## Java API documentation
+
+See [index.html](java/doc/index.html).

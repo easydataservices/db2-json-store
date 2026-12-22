@@ -1,0 +1,72 @@
+package com.easydataservices.open.db2jsonstore;
+
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.util.logging.Logger;
+import java.util.List;
+import com.easydataservices.open.db2jsonstore.model.Document;
+import com.easydataservices.open.db2jsonstore.model.Tag;
+import com.easydataservices.open.db2jsonstore.model.Tags;
+import com.easydataservices.open.db2jsonstore.dao.ApplicationDao;
+import com.easydataservices.open.db2jsonstore.dao.DocumentSearchDao;
+import com.easydataservices.open.db2jsonstore.dao.DocumentSearchBuilder;
+import com.easydataservices.open.db2jsonstore.dao.FilterOperator;
+
+public class Test {
+  private static final String className = Test.class.getName();
+  private static final Logger logger = Logger.getLogger(className);
+
+  public static void main(String[] arguments) throws Exception {
+    Test exec = new Test();
+    exec.process();
+  }
+
+  private void process() throws SQLException, IOException {
+    logger.finer(() -> String.format("ENTRY %s", this));
+    Connection connection = DriverManager.getConnection("jdbc:db2:MYDB");
+    ApplicationDao applicationDao = new ApplicationDao(connection);
+
+    Document document = new Document((short) 1);
+    document.setJsonDocument("{\"name\" : \"Hanson plc\", \"sector\" : \"Conglomerate\", \"account_num\" : 22446678}");
+    logger.finer(() -> String.format("RETURN %s", this));
+    applicationDao.addDocument(document);
+    connection.commit();
+    System.out.println("Document id: " + document.getDocumentId());
+
+    Tag tag = new Tag("FRAUD_CHECK");
+    tag.setValue("FLAGGED");
+    Tags tags = new Tags.Builder().addTag("FRAUD_CHECK_PENDING").addTag(tag).addTag("FRAUD_CHECK_SCORE", "24").build();
+    System.out.println(tags.toJson());
+
+    Document document2 = new Document((short) 2);
+    document2.setJsonDocument("{\"account_num\" : 3451623, \"amount\" : 9999.99}");
+    document2.setTags(tags);
+    logger.finer(() -> String.format("RETURN %s", this));
+    applicationDao.addDocument(document2);
+    connection.commit();
+    System.out.println("Document id: " + document2.getDocumentId());
+
+    System.out.println("Retrieve...");
+    Document document3 = applicationDao.retrieveDocument((short) 2, document2.getDocumentId());
+    System.out.println(document3.getJsonDocument());
+    
+    List<Tag> tagList = document3.getTags().getList();
+    for (Tag t : tagList) {
+      System.out.println(t.getName() + " : " + t.getValue());
+    }
+
+    System.out.println("Search...");
+    DocumentSearchDao search = new DocumentSearchBuilder(connection, (short) 2)
+      .limit(200)
+      .filterTag("FRAUD_CHECK")
+      //.filterUtcTs(FilterOperator.IN, new Timestamp[] {Timestamp.valueOf("2026-12-13 00:27:13"), Timestamp.valueOf("2026-12-13 01:58:38")})
+      .build();
+    search.exec();
+    for (Long documentId : search.exec()) {
+      System.out.println(documentId);
+    }
+  }
+}
