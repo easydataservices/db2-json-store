@@ -9,7 +9,7 @@ public class Tag {
 
   /**
    * Constructor.
-   * @param name Tag name
+   * @param name Tag name.
    */
   public Tag(String name) throws IllegalArgumentException {
     if (name == null)
@@ -19,7 +19,7 @@ public class Tag {
 
   /**
    * Set the tag value.
-   * @param value Tag value
+   * @param value Tag value.
    */
   public void setValue(String value) {
     this.value = value;
@@ -27,7 +27,7 @@ public class Tag {
 
   /**
    * Get the tag name.
-   * @return Tag name
+   * @return Tag name.
    */
   public String getName() {
     return name;
@@ -35,7 +35,7 @@ public class Tag {
 
   /**
    * Get the tag value.
-   * @return Tag value
+   * @return Tag value.
    */
   public String getValue() {
     return value;

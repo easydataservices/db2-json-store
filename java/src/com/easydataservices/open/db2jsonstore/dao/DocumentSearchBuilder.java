@@ -6,7 +6,6 @@ import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
-import com.ibm.db2.jcc.DBTimestamp;
 import com.easydataservices.open.db2jsonstore.dao.DocumentSearchDao;
 import com.easydataservices.open.db2jsonstore.dao.Filter;
 import com.easydataservices.open.db2jsonstore.dao.FilterGroup;
@@ -14,7 +13,7 @@ import com.easydataservices.open.db2jsonstore.dao.FilterOperator;
 import com.easydataservices.open.db2jsonstore.dao.FilterType;
 
 /**
- * Builder class.
+ * Builder class, used to prepare a document search for execution by {@link DocumentSearchDao}.
  */
 public class DocumentSearchBuilder {
   Connection connection;
@@ -28,7 +27,9 @@ public class DocumentSearchBuilder {
   StringBuilder sql = new StringBuilder("SELECT document_id FROM (");
 
   /**
-   * Constructor.
+   * Constructor for new search of the specified document type.
+   * @param connection (@link Connection) to JSON store database.
+   * @param documentTypeId Identifier specifying document type.
    */
   public DocumentSearchBuilder(Connection connection, short documentTypeId) {
     this.documentTypeId = documentTypeId;
@@ -37,8 +38,8 @@ public class DocumentSearchBuilder {
 
   /**
    * Set limit on number of documents returned by search.
-   * @param limit Maximum number of documents to return
-   * @return This object
+   * @param limit Maximum number of documents to return.
+   * @return This object.
    */
   public DocumentSearchBuilder limit(int limit) {
     if (limit < 1)
@@ -51,9 +52,9 @@ public class DocumentSearchBuilder {
   
   /**
    * Filter by document identifier comparison.
-   * @param operator {@link FilterOperator} comparison operator
-   * @param documentId Document identifier used by comparison
-   * @return This object
+   * @param operator {@link FilterOperator} comparison operator.
+   * @param documentId Document identifier used by comparison.
+   * @return This object.
    */
   public DocumentSearchBuilder filterDocumentId(FilterOperator operator, long documentId) {
     if (operator == null)
@@ -65,8 +66,8 @@ public class DocumentSearchBuilder {
 
   /**
    * Specify filter by tag name.
-   * @param tagName Tag name
-   * @return This object
+   * @param tagName Tag name.
+   * @return This object.
    */
   public DocumentSearchBuilder filterTag(String tagName) {
     if (tagName == null)
@@ -78,10 +79,10 @@ public class DocumentSearchBuilder {
 
   /**
    * Specify filter by tag value.
-   * @param tagName Tag name
-   * @param operator {@link FilterOperator} comparison operator
-   * @param tagValues Comparison value or values
-   * @return This object
+   * @param tagName Tag name.
+   * @param operator {@link FilterOperator} comparison operator.
+   * @param tagValues Comparison value or values.
+   * @return This object.
    */
   public DocumentSearchBuilder filterTagValue(String tagName, FilterOperator operator, String[] tagValues) {
     if (tagName == null)
@@ -105,8 +106,8 @@ public class DocumentSearchBuilder {
 
   /**
    * Specify filter by timestamp (i.e. that documents were added).
-   * @param operator {@link FilterOperator} comparison operator
-   * @param timestamps Comparison UTC timestamp or timestamps
+   * @param operator {@link FilterOperator} comparison operator.
+   * @param timestamps Comparison UTC timestamp or timestamps.
    */
   public DocumentSearchBuilder filterUtcTs(FilterOperator operator, Timestamp[] timestamps) {
     if (operator == null)
@@ -122,7 +123,7 @@ public class DocumentSearchBuilder {
 
   /**
    * Build the search query, returning fully prepared search object.
-   * @return {@link DocumentSearch} object
+   * @return {@link DocumentSearch} object.
    */
   public DocumentSearchDao build() throws SQLException {
     // Set undefined fetch limit to default.
@@ -151,7 +152,6 @@ public class DocumentSearchBuilder {
     
     // Finalise search statement.
     sql.append(") ORDER BY 1 FETCH FIRST " + limit + " ROWS ONLY");
-System.out.println(sql.toString());
     statement = connection.prepareStatement(sql.toString());
     setParameters();
  
@@ -161,7 +161,7 @@ System.out.println(sql.toString());
 
   /**
    * Build SQL for tag filter.
-   * @param filter Tag filter
+   * @param filter Tag filter.
    */
   private void buildTagFilterSql(Filter<String> filter) {
     final String subquery =
@@ -174,7 +174,7 @@ System.out.println(sql.toString());
 
   /**
    * Build SQL for timestamp filter.
-   * @param filter Tag filter
+   * @param filter Tag filter.
    */
   private void buildUtcTsFilterSql(Filter<Timestamp> filter) {
     final String subquery =
@@ -204,7 +204,7 @@ System.out.println(sql.toString());
 
   /**
    * Combine filter SQL queries using INTERSECT.
-   * @param filterSql New filter query SQL
+   * @param filterSql New filter query SQL.
    */
   private void combineFilterSql(String filterSql) {
     if (! isFirstFilter) {
@@ -216,7 +216,7 @@ System.out.println(sql.toString());
 
   /**
    * Add comma-separated parameter markers to query.
-   * @param count Number of parameter markers to add
+   * @param count Number of parameter markers to add.
    */
   private void buildParameterInListSql(int count) {
     if (count < 1 || count > 100)
@@ -247,7 +247,7 @@ System.out.println(sql.toString());
         case "String":
           statement.setString(index, (String) parameter);
           break;
-        case "Timestamp", "DBTimestamp":
+        case "Timestamp":
           statement.setTimestamp(index, (Timestamp) parameter);
           break;
         default:

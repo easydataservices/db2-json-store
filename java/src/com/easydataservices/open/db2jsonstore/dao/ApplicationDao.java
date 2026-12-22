@@ -3,19 +3,22 @@ package com.easydataservices.open.db2jsonstore.dao;
 import java.io.IOException;
 import java.sql.CallableStatement;
 import java.sql.Connection;
+import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Connection;
 import java.sql.Timestamp;
 import java.sql.Types;
-import java.util.logging.Logger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.logging.Logger;
 import com.easydataservices.open.db2jsonstore.model.Document;
 import com.easydataservices.open.db2jsonstore.model.Tag;
 import com.easydataservices.open.db2jsonstore.model.Tags;
 
+/**
+ * Class supporting core application data access to the Db2 JSON store.
+ */
 public class ApplicationDao {
   private static final String className = ApplicationDao.class.getName();
   private static final Logger logger = Logger.getLogger(className);
@@ -23,15 +26,15 @@ public class ApplicationDao {
 
   /**
    * Constructor.
-   * @param connection (@link Connection) to JSON store database
+   * @param connection (@link Connection) to JSON store database.
    */
   public ApplicationDao(Connection connection) {
     this.connection = connection;
   }
 
   /**
-   * Write a document to the JSON store database.
-   * @param document {@link Document} to write
+   * Persist a document to the JSON store database.
+   * @param document {@link Document} to persist.
    */
   public void addDocument(Document document) throws SQLException, IOException
   {
@@ -42,10 +45,9 @@ public class ApplicationDao {
 
     // Call stored procedure to add document.
     try (CallableStatement statement = connection.prepareCall(sql)) {
-      statement.registerOutParameter(1, Types.BIGINT);
-      if (document.getDocumentId() != null)
-        statement.setLong(1, document.getDocumentId());
-      statement.setShort(2, document.getDocumentTypeId());
+      statement.registerOutParameter(2, Types.BIGINT);
+      statement.setShort(1, document.getDocumentTypeId());
+      statement.setObject(2, document.getDocumentId(), Types.BIGINT);
       statement.setString(3, document.getExternalRef());
       if (document.getTags() == null)
         statement.setString(4, null);
@@ -53,7 +55,7 @@ public class ApplicationDao {
         statement.setString(4, document.getTags().toJson());
       statement.setString(5, document.getJsonDocument());
       statement.execute();
-      document.setDocumentId(statement.getLong(1));
+      document.setDocumentId(statement.getLong(2));
     }
 
     // Log end.
@@ -62,11 +64,12 @@ public class ApplicationDao {
 
   /**
    * Retrieve a document from the JSON store database.
-   * @param documentId Document identifier
+   * @param documentTypeId Identifier specifying document type.
+   * @param documentId Document identifier.
    */
-  public Document retrieveDocument(long documentId) throws SQLException
+  public Document retrieveDocument(short documentTypeId, long documentId) throws SQLException
   {
-    final String sql = "SELECT document_id, document_type_id, external_ref, json_document FROM TABLE(docstore.jdoc.get_document(?))";
+    final String sql = "SELECT document_type_id, document_id, external_ref, json_document FROM TABLE(docstore.jdoc.get_document(?, ?))";
     Document document;
 
     // Log start.
@@ -74,11 +77,11 @@ public class ApplicationDao {
 
     // Execute query to retrieve document.
     try (PreparedStatement statement = connection.prepareStatement(sql)) {
-      statement.setLong(1, documentId);
+      statement.setShort(1, documentTypeId);
+      statement.setLong(2, documentId);
       try (ResultSet resultSet = statement.executeQuery()) {
         if (resultSet.next()) {
-          document = new Document(resultSet.getShort(2));
-          document.setDocumentId(resultSet.getLong(1));
+          document = new Document(resultSet.getShort(1), resultSet.getLong(2));
           document.setExternalRef(resultSet.getString(3));
           document.setJsonDocument(resultSet.getString(4));
         }
@@ -89,7 +92,7 @@ public class ApplicationDao {
     }
 
     // Retrieve tags for document.
-    Tags tags = retrieveTags(documentId);
+    Tags tags = retrieveTags(documentTypeId, documentId);
     document.setTags(tags);
 
     // Log end.
@@ -98,41 +101,13 @@ public class ApplicationDao {
   }
 
   /**
-   * Return list of documents added to the JSON store database since the specified UTC timestamp.
-   * @param documentTypeId Identifier specifying document type
-   * @param utcTs UTC timestamp
-   */
-  public List<Long> listDocumentsSinceTs(short documentTypeId, Timestamp utcTs) throws SQLException
-  {
-    final String sql = "SELECT document_id FROM TABLE(docstore.jdoc.get_documents_from_ts(?, ?))";
-    List<Long> documentList = new ArrayList<Long>();
-
-    // Log start.
-    logger.finer(() -> String.format("ENTRY %s %s", this, new Object[] {documentTypeId, utcTs}));
-
-    // Execute query to retrieve document.
-    try (PreparedStatement statement = connection.prepareStatement(sql)) {
-      statement.setShort(1, documentTypeId);
-      statement.setTimestamp(2, utcTs);
-      try (ResultSet resultSet = statement.executeQuery()) {
-        while (resultSet.next()) {
-          documentList.add(resultSet.getLong(1));
-        }
-      }
-    }
-
-    // Log end.
-    logger.finer(() -> String.format("RETURN %s %s", this, documentList));
-    return documentList;
-  }
-
-  /**
    * Retrieve tags for the specified document from the JSON store database.
-   * @param documentId Document identifier
+   * @param documentTypeId Identifier specifying document type.
+   * @param documentId Document identifier.
    */
-  private Tags retrieveTags(long documentId) throws SQLException
+  private Tags retrieveTags(short documentTypeId, long documentId) throws SQLException
   {
-    final String sql = "SELECT tag, value FROM TABLE(docstore.jdoc.get_document_tags(?))";
+    final String sql = "SELECT tag, value FROM TABLE(docstore.jdoc.get_document_tags(?, ?))";
     Tags tags;
     int count = 0;
 
@@ -141,7 +116,8 @@ public class ApplicationDao {
 
     // Execute query to retrieve document.
     try (PreparedStatement statement = connection.prepareStatement(sql)) {
-      statement.setLong(1, documentId);
+      statement.setShort(1, documentTypeId);
+      statement.setLong(2, documentId);
       Tags.Builder builder = new Tags.Builder();
       try (ResultSet resultSet = statement.executeQuery()) {
         while (resultSet.next()) {
