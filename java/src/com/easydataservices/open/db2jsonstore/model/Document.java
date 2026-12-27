@@ -9,7 +9,7 @@ public class Document {
   private Long documentId;
   private short documentTypeId;
   private String externalRef;
-  private Tags tags;
+  private Tags documentTags;
   private String jsonDocument;
 
   /**
@@ -55,11 +55,11 @@ public class Document {
   }
 
   /**
-   * Set tags list.
+   * Set document tags list.
    * @param tags {@link Tags} list.
    */
-  public void setTags(Tags tags) {
-    this.tags = tags;
+  public void setDocumentTags(Tags documentTags) {
+    this.documentTags = documentTags;
   }
 
   /**
@@ -95,10 +95,10 @@ public class Document {
   }
 
   /**
-   * Get tags list.
+   * Get document tags list.
    * @return {@link Tags} list.
    */
-  public Tags getTags() {
-    return tags;
+  public Tags getDocumentTags() {
+    return documentTags;
   }
 }

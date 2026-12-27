@@ -76,14 +76,18 @@ db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_EXTERNAL_REF.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENTS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT_ARRAY_DOCUMENTS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_TAG.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_TAG_DOMAIN_VALUE.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_TAG.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_TAG_DOMAIN_VALUE.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_SET_DOCUMENT_TAGS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_UNSET_DOCUMENT_TAGS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_SET_EXTERNAL_REF_TAGS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_UNSET_EXTERNAL_REF_TAGS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT_TAGS.sql
-db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENTS.sql
+db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENT_ARRAY_TAGS.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENTS_WITH_TAG.sql
 
 db2 -tf ./schema_DOCSTORE/module_ADMIN.sql
@@ -96,6 +100,8 @@ db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_DOCUMENT_TYPE_ID.sql
 db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_DOCUMENT_TYPE_NAME.sql
 db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_DOCUMENT_TAG_ID.sql
 db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_DOCUMENT_TAG_NAME.sql
+db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_EXTERNAL_REF_TAG_ID.sql
+db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_EXTERNAL_REF_TAG_NAME.sql
 db2 -td@ -f ./schema_DOCSTORE/module_INFO/function_GET_INDEXES.sql
 ```
 

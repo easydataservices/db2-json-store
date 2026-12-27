@@ -21,7 +21,8 @@ public class DocumentSearchBuilder {
   Integer limit;
   PreparedStatement statement;
   private Filter<Timestamp> filterUtcTs;
-  private boolean isFirstFilter = true;
+  private boolean isFirstPredicateFilter = true;
+  private boolean isFirstSubqueryFilter = true;
   private FilterGroup filterGroup = new FilterGroup();
   private List<Object> parameters = new ArrayList<Object>();
   StringBuilder sql = new StringBuilder("SELECT document_id FROM (");
@@ -53,13 +54,13 @@ public class DocumentSearchBuilder {
   /**
    * Filter by document identifier comparison.
    * @param operator {@link FilterOperator} comparison operator.
-   * @param documentId Document identifier used by comparison.
+   * @param documentIds Document identifier or identifiers used by comparison.
    * @return This object.
    */
-  public DocumentSearchBuilder filterDocumentId(FilterOperator operator, long documentId) {
+  public DocumentSearchBuilder filterDocumentId(FilterOperator operator, Long[] documentIds) {
     if (operator == null)
       throw new IllegalArgumentException("filterDocumentId arguments cannot be null");
-    Filter filter = new Filter<Long>(FilterType.DOCUMENT_ID, operator, new Long[] {documentId});
+    Filter filter = new Filter<Long>(FilterType.DOCUMENT_ID, operator, documentIds);
     filterGroup.addFilter(filter);
     return this;
   }
@@ -134,10 +135,10 @@ public class DocumentSearchBuilder {
     for (Filter filter : filterGroup.getFilters()) {
       switch (filter.getType()) {
         case DOCUMENT_TAG:
-          buildTagFilterSql(filter);
+          buildTagFilterSubquery(filter);
           break;
         case DOCUMENT_INSERTED_TS:
-          buildUtcTsFilterSql(filter);
+          buildUtcTsFilterSubquery(filter);
           break;
         default:
           break;
@@ -145,42 +146,105 @@ public class DocumentSearchBuilder {
     }
 
     // If no other filter is specified then add default document type filter.
-    if (isFirstFilter) {
-      combineFilterSql("SELECT document_id FROM TABLE(docstore.jdoc.get_documents(?))");
+    if (isFirstSubqueryFilter) {
+      combineFilterSubqueries("SELECT document_id FROM TABLE(docstore.jdoc.get_documents(?))");
       parameters.add(documentTypeId);
     }
     
-    // Finalise search statement.
-    sql.append(") ORDER BY 1 FETCH FIRST " + limit + " ROWS ONLY");
+    // Build predicates.
+    sql.append(")");
+    for (Filter filter : filterGroup.getFilters()) {
+      switch (filter.getType()) {
+        case DOCUMENT_ID:
+          buildDocumentIdFilterPredicate(filter);
+          break;
+        default:
+          break;
+      }
+    }
+
+    // Finalise search query.
+    sql.append(" ORDER BY 1 FETCH FIRST " + limit + " ROWS ONLY");
     statement = connection.prepareStatement(sql.toString());
     setParameters();
- 
+
+System.out.println(sql);
     // Return document search DAO object.
     return new DocumentSearchDao(this);
   }
 
   /**
-   * Build SQL for tag filter.
+   * Build predicate for document identifier filter.
+   * @param filter Document identifier filter.
+   */
+  private void buildDocumentIdFilterPredicate(Filter<Long> filter) {
+    final String predicate =
+      "document_id " + filter.getOperator().getSqlOperator() + " ";
+    combineFilterPredicates(predicate);
+    buildPredicateParameterMarkers(filter);
+    for (Long parameter : (Long[]) filter.getValues()) {
+      parameters.add(parameter);
+    }
+  }
+
+  /**
+   * Build subquery for tag filter.
    * @param filter Tag filter.
    */
-  private void buildTagFilterSql(Filter<String> filter) {
+  private void buildTagFilterSubquery(Filter<String> filter) {
     final String subquery =
       "SELECT document_id FROM TABLE(docstore.jdoc.get_documents_with_tag(?, docstore.info.document_tag_id(?, ?)))";
-    combineFilterSql(subquery);
+    combineFilterSubqueries(subquery);
     parameters.add(documentTypeId);
     parameters.add(documentTypeId);
     parameters.add(filter.getValues()[0]);
   }
 
   /**
-   * Build SQL for timestamp filter.
+   * Build subquery for timestamp filter.
    * @param filter Tag filter.
    */
-  private void buildUtcTsFilterSql(Filter<Timestamp> filter) {
+  private void buildUtcTsFilterSubquery(Filter<Timestamp> filter) {
     final String subquery =
       "SELECT document_id FROM TABLE(docstore.jdoc.get_documents(?)) WHERE inserted_utc_ts "
       + filter.getOperator().getSqlOperator() + " ";
-    combineFilterSql(subquery);
+    combineFilterSubqueries(subquery);
+    buildPredicateParameterMarkers(filter);
+    parameters.add(documentTypeId);
+    for (Timestamp parameter : (Timestamp[]) filter.getValues()) {
+      parameters.add(parameter);
+    }
+  }
+
+  /**
+   * Combine filter subqueries using INTERSECT.
+   * @param filterSql New filter query SQL.
+   */
+  private void combineFilterSubqueries(String filterSql) {
+    if (! isFirstSubqueryFilter)
+      sql.append(" INTERSECT ");
+    sql.append(filterSql);
+    isFirstSubqueryFilter = false;
+  }
+
+  /**
+   * Combine filter predicates using AND.
+   * @param filterSql New filter query SQL.
+   */
+  private void combineFilterPredicates(String filterSql) {
+    if (isFirstPredicateFilter)
+      sql.append(" WHERE ");
+    else
+      sql.append(" AND ");
+    sql.append(filterSql);
+    isFirstPredicateFilter = false;
+  }
+
+  /**
+   * Add predicate parameter markets to query.
+   * @param filter Filter on which predicate is based.
+   */
+  private <T> void buildPredicateParameterMarkers(Filter<T> filter) {
     switch (filter.getOperator()) {
       case EQ, NE, GE, GT, LE, LT:
         sql.append("?");
@@ -196,22 +260,6 @@ public class DocumentSearchBuilder {
       default:
         throw new UnsupportedOperationException("FilterOperator " + filter.getOperator() + " not allowed in this context");
     }
-    parameters.add(documentTypeId);
-    for (Timestamp parameter : (Timestamp[]) filter.getValues()) {
-      parameters.add(parameter);
-    }
-  }
-
-  /**
-   * Combine filter SQL queries using INTERSECT.
-   * @param filterSql New filter query SQL.
-   */
-  private void combineFilterSql(String filterSql) {
-    if (! isFirstFilter) {
-      sql.append(" INTERSECT ");
-    }
-    sql.append(filterSql);
-    isFirstFilter = false;
   }
 
   /**

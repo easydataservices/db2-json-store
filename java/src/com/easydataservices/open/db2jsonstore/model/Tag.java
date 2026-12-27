@@ -1,7 +1,7 @@
 package com.easydataservices.open.db2jsonstore.model;
 
 /**
- * Class representing a tag associated with a JSON document or external reference.
+ * Class representing a tag associated with either a JSON document or an external reference.
  */
 public class Tag {
   private String name;

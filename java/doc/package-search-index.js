@@ -1,1 +1,0 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"com.easydataservices.open.db2jsonstore"},{"l":"com.easydataservices.open.db2jsonstore.dao"},{"l":"com.easydataservices.open.db2jsonstore.model"}];updateSearchResults();
