@@ -7,7 +7,7 @@ BEGIN
 
   -- Check input text is a JSON array
   IF LTRIM(p_json) NOT LIKE '[%' OR JSON_TO_BSON(p_json) IS NULL THEN
-    SIGNAL SQLSTATE 'DS205' SET MESSAGE_TEXT = 'Invalid JSON array';
+    SIGNAL SQLSTATE 'DS203' SET MESSAGE_TEXT = 'Invalid JSON array';
   END IF;
 
   -- Return

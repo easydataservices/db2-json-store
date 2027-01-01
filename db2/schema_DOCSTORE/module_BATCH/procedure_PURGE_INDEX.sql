@@ -27,7 +27,7 @@ BEGIN
     SIGNAL SQLSTATE 'DS101' SET MESSAGE_TEXT = 'Index not found';
   END IF;
   IF NOT v_is_delete_pending THEN
-    SIGNAL SQLSTATE 'DS303' SET MESSAGE_TEXT = 'Index not removed';
+    SIGNAL SQLSTATE 'DS302' SET MESSAGE_TEXT = 'Index not removed';
   END IF;
 
   -- Initialise metadata

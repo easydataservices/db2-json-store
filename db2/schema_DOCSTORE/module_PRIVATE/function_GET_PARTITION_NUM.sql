@@ -9,7 +9,7 @@ BEGIN
   SET (v_total_partitions, v_inactive_partition_num) =
     (SELECT total_partitions, inactive_partition_num FROM store_control WITH CS);
   IF v_total_partitions IS NULL THEN
-    SIGNAL SQLSTATE 'DS801' SET MESSAGE_TEXT = 'Missing STORE_CONTROL row';
+    SIGNAL SQLSTATE 'DS801' SET MESSAGE_TEXT = 'Missing store control row';
   END IF;
 
   -- Calculate and return partition_number

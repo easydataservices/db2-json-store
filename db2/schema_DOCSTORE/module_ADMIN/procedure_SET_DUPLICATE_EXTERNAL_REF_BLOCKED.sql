@@ -21,9 +21,9 @@ BEGIN
   
     -- Add audit entry
     IF p_is_blocked THEN
-      CALL private.log_action('BLOCK_DUPLICATE_REF', p_document_type_id, NULL, NULL, NULL, NULL);
+      CALL private.log_action('SET_DUPLICATE_EXTERNAL_REF_BLOCKED', p_document_type_id, NULL, NULL, NULL, NULL);
     ELSE
-      CALL private.log_action('ALLOW_DUPLICATE_REF', p_document_type_id, NULL, NULL, NULL, NULL);
+      CALL private.log_action('UNSET_DUPLICATE_EXTERNAL_REF_BLOCKED', p_document_type_id, NULL, NULL, NULL, NULL);
     END IF;
   END;
 END@

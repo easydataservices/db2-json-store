@@ -65,6 +65,64 @@ public class ApplicationDao {
   }
 
   /**
+   * Persist new and updated document tags in the JSON store database for the specified document.
+   * @param documentTypeId Identifier specifying document type.
+   * @param documentId Document identifier.
+   * @param tags New and updated document tags.
+   */
+  public void setDocumentTags(short documentTypeId, long documentId, Tags tags) throws SQLException, IOException
+  {
+    final String sql = "CALL docstore.jdoc.set_document_tags(?, ?, ?)";
+
+    // Log start.
+    logger.finer(() -> String.format("ENTRY %s %s %s %s", this, documentTypeId, documentId, tags));
+
+    // Call stored procedure to set tags.
+    try (CallableStatement statement = connection.prepareCall(sql)) {
+      statement.registerOutParameter(2, Types.BIGINT);
+      statement.setShort(1, documentTypeId);
+      statement.setLong(2, documentId);
+      if (tags == null)
+        statement.setString(3, null);
+      else
+        statement.setString(3, tags.toJson());
+      statement.execute();
+    }
+
+    // Log end.
+    logger.finer(() -> String.format("RETURN %s", this));
+  }
+
+  /**
+   * Remove the specified document tags from the JSON store database for the specified document.
+   * @param documentTypeId Identifier specifying document type.
+   * @param documentId Document identifier.
+   * @param tags Tags to remove.
+   */
+  public void unsetDocumentTags(short documentTypeId, long documentId, Tags tags) throws SQLException, IOException
+  {
+    final String sql = "CALL docstore.jdoc.unset_document_tags(?, ?, ?)";
+
+    // Log start.
+    logger.finer(() -> String.format("ENTRY %s %s %s %s", this, documentTypeId, documentId, tags));
+
+    // Call stored procedure to unset the tag.
+    try (CallableStatement statement = connection.prepareCall(sql)) {
+      statement.registerOutParameter(2, Types.BIGINT);
+      statement.setShort(1, documentTypeId);
+      statement.setLong(2, documentId);
+      if (tags == null)
+        statement.setString(3, null);
+      else
+        statement.setString(3, tags.toJson());
+      statement.execute();
+    }
+
+    // Log end.
+    logger.finer(() -> String.format("RETURN %s", this));
+  }
+
+  /**
    * Retrieve a single document from the JSON store database.
    * @param documentTypeId Identifier specifying document type.
    * @param documentId Document identifier.

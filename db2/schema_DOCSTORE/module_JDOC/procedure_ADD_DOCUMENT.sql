@@ -10,28 +10,53 @@ ADD PROCEDURE add_document
 BEGIN
   DECLARE v_utc_ts TIMESTAMP(0);
   DECLARE v_check BOOLEAN;
+  DECLARE v_is_document_id_external BOOLEAN;
+  DECLARE v_is_external_ref_required BOOLEAN;
+  DECLARE v_is_invalid_json_blocked BOOLEAN;
   DECLARE v_is_valid_json BOOLEAN;
   DECLARE v_partition_num SMALLINT;
+
+  -- Retrieve document type flags.
+  SET (v_is_document_id_external, v_is_external_ref_required, v_is_invalid_json_blocked) =
+    (
+      SELECT
+        is_document_id_external, is_external_ref_required, is_invalid_json_blocked
+      FROM
+        document_type
+      WHERE
+       document_type_id = p_document_type_id
+      WITH CS
+    );
+  IF v_is_document_id_external IS NULL THEN
+    SIGNAL SQLSTATE 'DS104' SET MESSAGE_TEXT = 'Document type not found';
+  END IF;
 
   -- Check user is authorised to add document
   SET v_check = private.is_adder(p_document_type_id);
 
   -- Validate JSON document
   SET v_is_valid_json = private.is_json_document(p_json_document);
-  IF NOT v_is_valid_json AND is_invalid_json_blocked(p_document_type_id) THEN
+  IF NOT v_is_valid_json AND v_is_invalid_json_blocked THEN
     SIGNAL SQLSTATE 'DS201' SET MESSAGE_TEXT = 'Invalid JSON document';
   END IF;
 
   -- Validate tags JSON array
   IF p_tags_json_array IS NOT NULL THEN
     IF NOT private.is_json_array(p_tags_json_array) THEN
-      SIGNAL SQLSTATE 'DS202' SET MESSAGE_TEXT = 'Invalid JSON array';
+      SIGNAL SQLSTATE 'DS203' SET MESSAGE_TEXT = 'Invalid JSON array';
     END IF;
   END IF;
 
   -- Set document identifier (if unset)
   IF p_document_id IS NULL THEN
+    IF v_is_document_id_external THEN
+      SIGNAL SQLSTATE 'DS210' SET MESSAGE_TEXT = 'Document identifier must be specified';
+    END IF;
     SET p_document_id = NEXT VALUE FOR document_id;
+  ELSE
+    IF NOT v_is_document_id_external THEN
+      SIGNAL SQLSTATE 'DS211' SET MESSAGE_TEXT = 'Document identifier cannot be specified';
+    END IF;
   END IF;
 
   -- Set the partition number based on hashed control value
@@ -52,8 +77,12 @@ BEGIN
     VALUES
       (p_document_type_id, p_document_id, v_partition_num, p_json_document);
 
-    -- Add any external reference
-    IF p_external_ref IS NOT NULL THEN
+    -- Process external reference
+    IF p_external_ref IS NULL THEN
+      IF v_is_external_ref_required THEN
+        SIGNAL SQLSTATE 'DS214' SET MESSAGE_TEXT = 'External reference is required';  
+      END IF;
+    ELSE
       CALL add_external_ref(p_document_type_id, p_document_id, p_external_ref);
     END IF;
 

@@ -1,7 +1,7 @@
 ALTER MODULE private
 ADD PROCEDURE log_action
 (
-  p_action VARCHAR(30),
+  p_action VARCHAR(40),
   p_document_type_id SMALLINT,
   p_document_id BIGINT,
   p_external_ref_id BIGINT,

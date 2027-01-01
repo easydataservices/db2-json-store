@@ -21,9 +21,9 @@ BEGIN
   
     -- Add audit entry
     IF p_is_blocked THEN
-      CALL private.log_action('BLOCK_INVALID_JSON', p_document_type_id, NULL, NULL, NULL, NULL);
+      CALL private.log_action('SET_INVALID_JSON_BLOCKED', p_document_type_id, NULL, NULL, NULL, NULL);
     ELSE
-      CALL private.log_action('ALLOW_INVALID_JSON', p_document_type_id, NULL, NULL, NULL, NULL);
+      CALL private.log_action('UNSET_INVALID_JSON_BLOCKED', p_document_type_id, NULL, NULL, NULL, NULL);
     END IF;
   END;
 END@

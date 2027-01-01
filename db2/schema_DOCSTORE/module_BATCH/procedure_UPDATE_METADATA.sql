@@ -33,7 +33,7 @@ BEGIN
         json_index_control
     );
   IF p_control.is_stop_requested IS NULL THEN
-    SIGNAL SQLSTATE 'DS802' SET MESSAGE_TEXT = 'Missing JSON_INDEX_CONTROL row';
+    SIGNAL SQLSTATE 'DS802' SET MESSAGE_TEXT = 'Missing JSON index control row';
   END IF;
 
   -- Update history
@@ -58,6 +58,6 @@ BEGIN
       last_commit_utc_ts = v_utc_ts,
       is_complete = p_history.is_complete
   WHEN MATCHED AND t.operation_type != s.operation_type THEN
-    SIGNAL SQLSTATE 'DS302' SET MESSAGE_TEXT = 'Concurrent BUILD and PURGE operation'
+    SIGNAL SQLSTATE 'DS301' SET MESSAGE_TEXT = 'Concurrent BUILD and PURGE operation'
   WITH CS;
 END@

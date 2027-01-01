@@ -24,7 +24,7 @@ PUBLISH FUNCTION is_json_path(p_json_path VARCHAR(1000)) RETURNS BOOLEAN;
 ALTER MODULE private
 PUBLISH PROCEDURE log_action
 (
-  p_action VARCHAR(30),
+  p_action VARCHAR(40),
   p_document_type_id SMALLINT,
   p_document_id BIGINT,
   p_external_ref_id BIGINT,

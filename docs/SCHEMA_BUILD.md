@@ -70,8 +70,6 @@ db2 -td@ -f ./schema_DOCSTORE/module_PRIVATE/procedure_LOG_ACTION.sql
 
 db2 -tf ./schema_DOCSTORE/module_JDOC.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_TAGS.sql
-db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_IS_DUPLICATE_EXTERNAL_REF_BLOCKED.sql
-db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_IS_INVALID_JSON_BLOCKED.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_EXTERNAL_REF.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_ADD_DOCUMENT.sql
 db2 -td@ -f ./schema_DOCSTORE/module_JDOC/procedure_REMOVE_DOCUMENT.sql
@@ -92,7 +90,9 @@ db2 -td@ -f ./schema_DOCSTORE/module_JDOC/function_GET_DOCUMENTS_WITH_TAG.sql
 
 db2 -tf ./schema_DOCSTORE/module_ADMIN.sql
 db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_ADD_DOCUMENT_TYPE.sql
+db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_SET_DOCUMENT_ID_EXTERNAL.sql
 db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_SET_INVALID_JSON_BLOCKED.sql
+db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_SET_EXTERNAL_REF_REQUIRED.sql
 db2 -td@ -f ./schema_DOCSTORE/module_ADMIN/procedure_SET_DUPLICATE_EXTERNAL_REF_BLOCKED.sql
 
 db2 -tf ./schema_DOCSTORE/module_INFO.sql
@@ -211,4 +211,13 @@ DROP TABLE doctag;
 DROP TABLE exreta;
 
 CALL ADMIN_DROP_SCHEMA('DOCSTORE', NULL, 'TEMP', 'DROP_SCHEMA');
+
+DROP TABLESPACES dat_docstore, idx_docstore;
+
+DROP TABLESPACES dat_docstore_0, dat_docstore_1, dat_docstore_2, dat_docstore_3, dat_docstore_4, dat_docstore_5, dat_docstore_6, dat_docstore_7;
+
+DROP TABLESPACES idx_docstore_0, idx_docstore_1, idx_docstore_2, idx_docstore_3, idx_docstore_4, idx_docstore_5, idx_docstore_6, idx_docstore_7;
+
+DROP TABLESPACES lob_docstore_0, lob_docstore_1, lob_docstore_2, lob_docstore_3, lob_docstore_4, lob_docstore_5, lob_docstore_6, lob_docstore_7;
+
 ```

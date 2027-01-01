@@ -10,7 +10,7 @@ BEGIN
 
   -- Handler for invalid JSON
   DECLARE CONTINUE HANDLER FOR SQLEXCEPTION
-    SIGNAL SQLSTATE 'DS203' SET MESSAGE_TEXT = 'Invalid tags JSON array';
+    SIGNAL SQLSTATE 'DS212' SET MESSAGE_TEXT = 'Invalid tags JSON array';
 
   -- Shortcut exit for null input
   IF p_tags_json_array IS NULL THEN
@@ -33,7 +33,7 @@ BEGIN
     SET v_tag = JSON_QUERY(v_element, '$.tag[0]' RETURNING VARCHAR(30) OMIT QUOTES ERROR ON ERROR);
     SET v_value = JSON_QUERY(v_element, '$.tag[1]' RETURNING VARCHAR(60) OMIT QUOTES ERROR ON ERROR);
     IF JSON_EXISTS(v_element, '$.tag[2]' ERROR ON ERROR) THEN
-      SIGNAL SQLSTATE 'DS203';
+      SIGNAL SQLSTATE 'DS212';
     END IF;
     PIPE (v_tag, v_value);
     SET v_index = v_index + 1;

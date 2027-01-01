@@ -4,7 +4,15 @@ ADD PROCEDURE add_external_ref
   p_document_type_id SMALLINT, p_document_id BIGINT, p_external_ref VARCHAR(60)
 )
 BEGIN
+  DECLARE v_is_duplicate_external_ref_blocked BOOLEAN;
   DECLARE v_is_existing_ref BOOLEAN DEFAULT FALSE;
+
+  -- Retrieve document type flag.
+  SET v_is_duplicate_external_ref_blocked =
+    (SELECT is_duplicate_external_ref_blocked FROM document_type WHERE document_type_id = p_document_type_id WITH CS);
+  IF v_is_duplicate_external_ref_blocked IS NULL THEN
+    SIGNAL SQLSTATE 'DS104' SET MESSAGE_TEXT = 'Document type not found';
+  END IF;
 
   -- Insert external reference if new, using document identifier for external reference identifier
   BEGIN
@@ -18,8 +26,8 @@ BEGIN
   END;
 
   -- Return error for duplicate external reference, if not allowed
-  IF v_is_existing_ref AND is_duplicate_external_ref_blocked(p_document_type_id) THEN
-    SIGNAL SQLSTATE 'DS301' SET MESSAGE_TEXT = 'Disallowed duplicate EXTERNAL_REF';
+  IF v_is_existing_ref AND v_is_duplicate_external_ref_blocked THEN
+    SIGNAL SQLSTATE 'DS213' SET MESSAGE_TEXT = 'Disallowed duplicate external reference';
   END IF;
 
   -- Insert document cross-reference to existing external reference row

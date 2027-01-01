@@ -10,7 +10,7 @@ BEGIN
   -- Validate tags JSON array
   IF p_tags_json_array IS NOT NULL THEN
     IF NOT private.is_json_array(p_tags_json_array) THEN
-      SIGNAL SQLSTATE 'DS202' SET MESSAGE_TEXT = 'Invalid JSON array';
+      SIGNAL SQLSTATE 'DS203' SET MESSAGE_TEXT = 'Invalid JSON array';
     END IF;
   END IF;
 
@@ -44,7 +44,7 @@ BEGIN
       DO
         -- Validate tags
         IF r.tag_id IS NULL THEN
-          SIGNAL SQLSTATE 'DS204' SET MESSAGE_TEXT = 'Invalid document tag';
+          SIGNAL SQLSTATE 'DS205' SET MESSAGE_TEXT = 'Invalid external reference tag';
         END IF; 
         IF r.value IS NOT NULL THEN
           SIGNAL SQLSTATE 'DS209' SET MESSAGE_TEXT = 'Tag value cannot be specified for unset';
