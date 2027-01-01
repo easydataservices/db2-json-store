@@ -27,23 +27,19 @@ The objective is a generic JSON document store designed with low maintenance in 
   * LOBs inlined when possible, and compressed for smaller storage footprint
   * Round-robin writes avoid partition size skew
 * Java API:
-  * This is rudimentary at present
+  * This is incomplete at present
 
 ## Schema build instructions
 
 The page contains instructions for building the schema in a new database. See [docs/SCHEMA_BUILD.md](docs/SCHEMA_BUILD.md).
 
-## Simple demo with SQL API
+## Core API demo
 
-Basic functionality for storing and retrieving JSON documents. See [docs/SIMPLE_DEMO.md](docs/SIMPLE_DEMO.md).
+Core functionality for storing, tagging and retrieving JSON documents. See [docs/CORE_API_DEMO.md](docs/CORE_API_DEMO.md).
 
 ## JSON indexing demo with SQL API
 
 Support for indexing values held in the stored JSON documents. See [docs/INDEXING_DEMO.md](docs/INDEXING_DEMO.md).
-
-## Tagging demo with SQL API
-
-Initial support for document tags. See [docs/TAGS_DEMO.md](docs/TAGS_DEMO.md).
 
 ## Java API documentation
 

@@ -50,8 +50,9 @@ BEGIN
           SIGNAL SQLSTATE 'DS209' SET MESSAGE_TEXT = 'Tag value cannot be specified for unset';
         END IF; 
 
-        -- End timestamp current value tags if the new tag has a different value
+        -- If the tag is a current tag...
         IF r.is_existing_tag THEN
+          -- Set the end timestamp
           UPDATE external_ref_tag
           SET
             deleted_utc_ts = v_utc_ts - 1 SECOND
@@ -60,10 +61,10 @@ BEGIN
             external_ref_id = p_external_ref_id AND
             tag_id = r.tag_id AND
             deleted_utc_ts IS NULL;
-        END IF;
   
-        -- Add audit entry
-        CALL private.log_action('UNSET_TAG', p_document_type_id, p_external_ref_id, NULL, r.tag_id, NULL);
+          -- Add audit entry
+          CALL private.log_action('UNSET_TAG', p_document_type_id, p_external_ref_id, NULL, r.tag_id, NULL);
+        END IF;
       END FOR;
     END IF;
   END;

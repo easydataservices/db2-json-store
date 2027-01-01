@@ -68,7 +68,7 @@ BEGIN
           SIGNAL SQLSTATE 'DS208' SET MESSAGE_TEXT = 'Tag value is not in value domain';
         END IF;
 
-        -- End timestamp current value tags if the new tag has a different value
+        -- Set the end timestamp of current tag if the new tag has a different value
         IF r.is_existing_tag AND r.value != r.current_value THEN
           UPDATE document_tag
           SET

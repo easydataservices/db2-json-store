@@ -242,7 +242,7 @@ CALL jdoc.add_tag(102, 'DOCUMENT', 5, 'COMMENT', TRUE, FALSE);
   Return Status = 0
 ```
 
-### Adding an Address document with initial document tags
+### Add an Address document with initial document tags
 
 Document tags can be defined when adding new documents. This can be done using the SQL or the Java API.
 
@@ -288,75 +288,59 @@ jeremy@penguin:/mnt/chromeos/MyFiles/linux/git/db2-json-store/java$ java -cp dis
 8
 ```
 
----
----
+## Update document tags
 
-## Set simple tag
+Document tags can be set or unset for existing documents.
 
-As user JEREMY, flag document 1001 for a fraud check:
+###### SQL example
+
 ```
-CALL jdoc.set_document_tags(2, 1001, '["FRAUD_CHECK_PENDING"]');
+CALL jdoc.set_document_tags(102, 1, '["DELIVERY_ADDRESS", ["COMMENT", "Use side door"]]');
 
   Return Status = 0
 
-SELECT * FROM TABLE(jdoc.get_document_tags(2, 1001));
+SELECT * FROM TABLE(jdoc.get_document_tags(102, 1));
 
-DOCUMENT_TYPE_ID DOCUMENT_ID          TAG_ID TAG                            INSERTED_UTC_TS     VALUE                                                       
----------------- -------------------- ------ ------------------------------ ------------------- ------------------------------------------------------------
-               2                 1001      1 FRAUD_CHECK_PENDING            2026-12-20-18.00.14 -                                                           
-
-  1 record(s) selected.
-```
-
-## Set values tags
-
-As user JEREMY, flag document 1001 as having cleared the fraud check with a risk score of 2:
-```
-CALL jdoc.set_document_tags(2, 1001, '[["FRAUD_CHECK_SCORE", "2"], ["FRAUD_CHECK", "CLEAR"]]');
-
-  Return Status = 0
-
-SELECT * FROM TABLE(jdoc.get_document_tags(2, 1001));
-
-DOCUMENT_TYPE_ID DOCUMENT_ID          TAG_ID TAG                            INSERTED_UTC_TS     VALUE                                                       
----------------- -------------------- ------ ------------------------------ ------------------- ------------------------------------------------------------
-               2                 1001      1 FRAUD_CHECK_PENDING            2026-12-20-18.00.14 -                                                           
-               2                 1001      2 FRAUD_CHECK                    2026-12-20-18.00.39 CLEAR                                                       
-               2                 1001      3 FRAUD_CHECK_SCORE              2026-12-20-18.00.39 2                                                           
-
-  3 record(s) selected.
-```
-
-## Unset tag
-
-As user JEREMY, unset the FRAUD_CHECK_PENDING tag:
-```
-CALL jdoc.unset_document_tags(2, 1001, '["FRAUD_CHECK_PENDING"]');
-
-  Return Status = 0
-
-SELECT * FROM TABLE(jdoc.get_document_tags(2, 1001));
-
-DOCUMENT_TYPE_ID DOCUMENT_ID          TAG_ID TAG                            INSERTED_UTC_TS     VALUE                                                       
----------------- -------------------- ------ ------------------------------ ------------------- ------------------------------------------------------------
-               2                 1001      2 FRAUD_CHECK                    2026-12-20-18.00.39 CLEAR                                                       
-               2                 1001      3 FRAUD_CHECK_SCORE              2026-12-20-18.00.39 2                                                           
+DOCUMENT_TYPE_ID DOCUMENT_ID          TAG_ID TAG                            VALUE                                                        TAG_TYPE             INSERTED_UTC_TS    
+---------------- -------------------- ------ ------------------------------ ------------------------------------------------------------ -------------------- -------------------
+             102                    1      2 DELIVERY_ADDRESS               -                                                            DOCUMENT             2027-01-01-22.23.57
+             102                    1      5 COMMENT                        Use side door                                                DOCUMENT             2027-01-01-22.23.57
 
   2 record(s) selected.
+```
+
+## Unset document tags
+
+We can remove existing document tags.
+
+###### SQL example
+
+```
+CALL jdoc.unset_document_tags(102, 6, '["COMMENT", "RURAL"]');
+
+  Return Status = 0
+
+SELECT * FROM TABLE(jdoc.get_document_tags(102, 6));
+
+DOCUMENT_TYPE_ID DOCUMENT_ID          TAG_ID TAG                            VALUE                                                        TAG_TYPE             INSERTED_UTC_TS    
+---------------- -------------------- ------ ------------------------------ ------------------------------------------------------------ -------------------- -------------------
+             102                    6      2 DELIVERY_ADDRESS               -                                                            DOCUMENT             2027-01-01-21.52.28
+
+  1 record(s) selected.
 ```
 
 ## Search for documents with tag
 
 Use table function JDOC.GET_DOCUMENTS_WITH_TAG to find which documents have a particular tag:
 ```
-CALL jdoc.set_document_tags(2, 1003, '[["FRAUD_CHECK_SCORE", "1"], ["FRAUD_CHECK", "CLEAR"]]');
+CALL jdoc.set_document_tags(102, 1003, '[["FRAUD_CHECK_SCORE", "1"], ["FRAUD_CHECK", "CLEAR"]]');
 
-SELECT * FROM TABLE(jdoc.get_documents_with_tag(2, info.document_tag_id(2, 'FRAUD_CHECK_SCORE')));
+SELECT * FROM TABLE(jdoc.get_documents_with_tag(102, info.document_tag_id(102, 'COMMENT')));
 
-DOCUMENT_TYPE_ID DOCUMENT_ID          P_TAG_ID TAG_VALUE                                                    TAG_INSERTED_UTC_TS
----------------- -------------------- -------- ------------------------------------------------------------ -------------------
-               2                 1001        2 CLEAR                                                        2026-12-20-18.00.39
-               2                 1003        2 CLEAR                                                        2026-12-20-18.06.24
+DOCUMENT_TYPE_ID DOCUMENT_ID          TAG_ID VALUE                                                        TAG_TYPE            
+---------------- -------------------- ------ ------------------------------------------------------------ --------------------
+             102                    8      5 Open weekdays 8.30am to 4.30pm                               DOCUMENT            
+             102                    1      5 Use side door                                                DOCUMENT            
 
   2 record(s) selected.
 ```
@@ -368,24 +352,51 @@ SELECT
   log_id, log_utc_ts, CAST(user_name AS VARCHAR(20)) AS user_name, action, document_type_id, document_id, external_ref_id, tag_id, index_id
 FROM
   audit_log
-WHERE
-  log_id > 9016
 ORDER BY
   log_id;
 
-LOG_ID               LOG_UTC_TS          USER_NAME            ACTION                         DOCUMENT_TYPE_ID DOCUMENT_ID          EXTERNAL_REF_ID      TAG_ID INDEX_ID
--------------------- ------------------- -------------------- ------------------------------ ---------------- -------------------- -------------------- ------ --------
-                9017 2026-12-20-17.59.54 JEREMY               ADD_DOCUMENT_TAG                              2                    -                    -      1        -
-                9018 2026-12-20-17.59.58 JEREMY               ADD_DOCUMENT_TAG                              2                    -                    -      2        -
-                9019 2026-12-20-18.00.02 JEREMY               ADD_TAG_DOMAIN_VALUE                          2                    -                    -      2        -
-                9020 2026-12-20-18.00.05 JEREMY               ADD_TAG_DOMAIN_VALUE                          2                    -                    -      2        -
-                9021 2026-12-20-18.00.09 JEREMY               ADD_DOCUMENT_TAG                              2                    -                    -      3        -
-                9022 2026-12-20-18.00.14 JEREMY               SET_TAG                                       2                 1001                    -      1        -
-                9023 2026-12-20-18.00.39 JEREMY               SET_TAG                                       2                 1001                    -      2        -
-                9024 2026-12-20-18.00.39 JEREMY               SET_TAG                                       2                 1001                    -      3        -
-                9025 2026-12-20-18.01.03 JEREMY               UNSET_TAG                                     2                 1001                    -      1        -
-                9026 2026-12-20-18.06.24 JEREMY               SET_TAG                                       2                 1003                    -      2        -
-                9027 2026-12-20-18.06.24 JEREMY               SET_TAG                                       2                 1003                    -      3        -
+LOG_ID               LOG_UTC_TS          USER_NAME            ACTION                                   DOCUMENT_TYPE_ID DOCUMENT_ID          EXTERNAL_REF_ID      TAG_ID INDEX_ID
+-------------------- ------------------- -------------------- ---------------------------------------- ---------------- -------------------- -------------------- ------ --------
+                   1 2027-01-01-19.37.08 JEREMY               ADD_DOCUMENT_TYPE                                       1                    -                    -      -        -
+                   2 2027-01-01-19.37.13 JEREMY               ADD_DOCUMENT_TYPE                                     102                    -                    -      -        -
+                   3 2027-01-01-19.49.17 JEREMY               SET_DOCUMENT_ID_EXTERNAL                                1                    -                    -      -        -
+                   4 2027-01-01-20.43.12 JEREMY               ADD_EXTERNAL_REF                                        1                    -                    1      -        -
+                   5 2027-01-01-20.43.12 JEREMY               ADD_DOCUMENT                                            1                    1                    -      -        -
+                   6 2027-01-01-20.50.54 JEREMY               ADD_EXTERNAL_REF                                      102                    -                    1      -        -
+                   7 2027-01-01-20.50.54 JEREMY               ADD_DOCUMENT                                          102                    1                    -      -        -
+                   8 2027-01-01-21.07.11 JEREMY               ADD_EXTERNAL_REF                                      102                    -                    2      -        -
+                   9 2027-01-01-21.07.11 JEREMY               ADD_DOCUMENT                                          102                    2                    -      -        -
+                  12 2027-01-01-21.14.39 JEREMY               UNSET_DUPLICATE_EXTERNAL_REF_BLOCKED                  102                    -                    -      -        -
+                  13 2027-01-01-21.15.09 JEREMY               ADD_EXTERNAL_REF                                      102                    -                    5      -        -
+                  14 2027-01-01-21.15.09 JEREMY               ADD_DOCUMENT                                          102                    5                    -      -        -
+                  15 2027-01-01-21.47.56 JEREMY               ADD_DOCUMENT_TAG                                      102                    -                    -      1        -
+                  16 2027-01-01-21.48.10 JEREMY               ADD_DOCUMENT_TAG                                      102                    -                    -      2        -
+                  17 2027-01-01-21.48.19 JEREMY               ADD_DOCUMENT_TAG                                      102                    -                    -      3        -
+                  18 2027-01-01-21.48.45 JEREMY               ADD_EXTERNAL_REF_TAG                                  102                    -                    -      4        -
+                  19 2027-01-01-21.48.51 JEREMY               ADD_TAG_DOMAIN_VALUE                                  102                    -                    -      4        -
+                  20 2027-01-01-21.48.54 JEREMY               ADD_TAG_DOMAIN_VALUE                                  102                    -                    -      4        -
+                  21 2027-01-01-21.49.07 JEREMY               ADD_DOCUMENT_TAG                                      102                    -                    -      5        -
+                  22 2027-01-01-21.52.28 JEREMY               ADD_EXTERNAL_REF                                      102                    -                    6      -        -
+                  23 2027-01-01-21.52.28 JEREMY               ADD_DOCUMENT                                          102                    6                    -      -        -
+                  24 2027-01-01-21.52.28 JEREMY               SET_TAG                                               102                    6                    -      5        -
+                  25 2027-01-01-21.52.28 JEREMY               SET_TAG                                               102                    6                    -      2        -
+                  26 2027-01-01-21.52.28 JEREMY               SET_TAG                                               102                    6                    -      1        -
+                  27 2027-01-01-21.57.38 JEREMY               ADD_EXTERNAL_REF                                      102                    -                    7      -        -
+                  28 2027-01-01-21.57.38 JEREMY               ADD_DOCUMENT                                          102                    7                    -      -        -
+                  29 2027-01-01-21.57.38 JEREMY               SET_TAG                                               102                    7                    -      2        -
+                  30 2027-01-01-21.57.38 JEREMY               SET_TAG                                               102                    7                    -      3        -
+                  31 2027-01-01-22.02.49 JEREMY               ADD_EXTERNAL_REF                                      102                    -                    8      -        -
+                  32 2027-01-01-22.02.49 JEREMY               ADD_DOCUMENT                                          102                    8                    -      -        -
+                  33 2027-01-01-22.02.49 JEREMY               SET_TAG                                               102                    8                    -      5        -
+                  34 2027-01-01-22.02.49 JEREMY               SET_TAG                                               102                    8                    -      2        -
+                  35 2027-01-01-22.02.49 JEREMY               SET_TAG                                               102                    8                    -      3        -
+                  36 2027-01-01-22.23.57 JEREMY               SET_TAG                                               102                    1                    -      5        -
+                  37 2027-01-01-22.23.57 JEREMY               SET_TAG                                               102                    1                    -      2        -
+                  38 2027-01-01-22.28.42 JEREMY               UNSET_TAG                                             102                    6                    -      5        -
+                  39 2027-01-01-22.28.42 JEREMY               UNSET_TAG                                             102                    6                    -      1        -
+                  40 2027-01-01-22.28.43 JEREMY               UNSET_TAG                                             102                    6                    -      5        -
+                  41 2027-01-01-22.28.43 JEREMY               UNSET_TAG                                             102                    6                    -      1        -
+                  42 2027-01-01-22.37.10 JEREMY               SET_TAG                                               102                    1                    -      5        -
 
-  11 record(s) selected.
+  40 record(s) selected.
 ```
